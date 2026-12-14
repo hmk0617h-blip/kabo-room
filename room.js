@@ -5,7 +5,9 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const won=n=>n.toLocaleString("ko-KR")+"원";
 const SIZES={S:"싱글",SS:"슈퍼싱글",Q:"퀸",K:"킹",K3:"라지킹"};
 const COLORS={딥블루:"#2b3b63",애쉬그레이:"#9a9a98",화이트크림:"#e6dfd3",올리브그린:"#3d5238",얼그레이오렌지:"#a8562f",엘리펀트차콜:"#5a6068",포레스트그린:"#1f5a50",스노우실버:"#dcd5c9",다크나잇블랙:"#26272b",크림화이트:"#e5ddd0",오트밀그레이:"#b9afa5",다크블랙:"#26272b",카멜오렌지:"#b0672f",아이보리:"#e0d6c8",그레이:"#8e8d8c",그린:"#35563f"};
-const ALL=[...BEDS.map(x=>({...x,type:"bed"})),...SOFAS.map(x=>({...x,type:"sofa"}))],byId=id=>ALL.find(x=>x.id===id);
+// 제품 소개 줄에는 공식몰에 있는 사이즈만 적음
+const sizeText=x=>{const k=[...new Set(x.f.flatMap(f=>Object.keys(f.sku)))];return Object.keys(SIZES).filter(z=>k.includes(z)).map(z=>SIZES[z]).concat(k.filter(z=>!SIZES[z])).join(", ")};
+const ALL=[...BEDS.map(x=>({...x,t:sizeText(x),type:"bed"})),...SOFAS.map(x=>({...x,t:sizeText(x),type:"sofa"}))],byId=id=>ALL.find(x=>x.id===id);
 const Bd=id=>BOARDS.find(b=>b.id===id);
 
 // 가격 = (정가 + 판재) × 할인율. 보료는 기본 사양
@@ -13,9 +15,10 @@ const table=(f,z)=>f.opt||z,fits=(t,id)=>ADD[t][id]!=null;
 const price=(f,z,id)=>{const[,p,s]=f.sku[z],full=p+ADD[table(f,z)][id];return Math.round(full*s/p)};
 const baseBoard=(f,z)=>Object.entries(ADD[table(f,z)]).sort((a,b)=>a[1]-b[1])[0][0];
 // 상품 페이지에서 확인한 규격만 사용. 없으면 방에 놓을 수 없음
-const rawDim=(x,f,z)=>x.type==="bed"?(z==="Q"?f.dim:f.dims?.[z]):z===Object.keys(f.sku)[0]?f.dim:undefined;
+const rawDim=(x,f,z)=>f.dims?.[z];
 const dimOf=(x,f,z)=>{const m=(rawDim(x,f,z)||"").match(/^(\d+)\(W\) × (\d+)\(D\) × (\d+)[^(]*\(H\)(?:\((\d+)\))?/);return m&&{w:m[1]/10,d:m[2]/10,h:m[3]/10,s:m[4]?m[4]/10:0}};
-const okSizes=(x,f)=>Object.keys(f.sku).filter(z=>dimOf(x,f,z)).sort((a,b)=>Object.keys(SIZES).indexOf(a)-Object.keys(SIZES).indexOf(b));
+// 카우치는 꺾인 부분의 크기가 공식몰에 없어서 방에는 놓지 않음
+const okSizes=(x,f)=>Object.keys(f.sku).filter(z=>z!=="카우치"&&dimOf(x,f,z)).sort((a,b)=>Object.keys(SIZES).indexOf(a)-Object.keys(SIZES).indexOf(b));
 const okFins=x=>x.f.map((f,i)=>i).filter(i=>okSizes(x,x.f[i]).length);
 
 // 놓인 물건 → 크기·색·이름
@@ -23,7 +26,7 @@ const cacheSpec=new Map();
 function spec(it){
  const k=JSON.stringify([it.type,it.ref,it.f,it.z,it.b,it.c,it.n,it.w,it.d,it.h]);let s=cacheSpec.get(k);if(s)return s;
  if(it.type==="bed"||it.type==="sofa"){const x=byId(it.ref),f=x.f[it.f],c=f.col&&f.col[it.c]?.[0].split("+").map(v=>COLORS[v.trim()]||"#bbb");
-  s={type:it.type,c:x.c,fin:f.n,kind:f.k,...dimOf(x,f,it.z),board:it.b,color:c?c[c.length-1]:"#c9c4ba",accent:c&&c[1]?c[0]:null,name:`${x.c} ${it.type==="bed"?SIZES[it.z]:"쇼파"}`,price:price(f,it.z,it.b)}}
+  s={type:it.type,c:x.c,z:it.z,fin:f.n,kind:f.k,...dimOf(x,f,it.z),board:it.b,color:c?c[c.length-1]:"#c9c4ba",accent:c&&c[1]?c[0]:null,name:`${x.c} ${it.type==="bed"?SIZES[it.z]:Object.keys(f.sku).length>1?it.z:"쇼파"}`,price:price(f,it.z,it.b)}}
  else s={type:it.type,w:it.w,d:it.type==="own"?it.d:10,h:it.h||205,name:it.n,price:0};
  s.key=k;cacheSpec.set(k,s);return s}
 
@@ -105,7 +108,7 @@ function drawItem(g,it,px){
  const tp=(x,y,w,h,r)=>{const im=pic(`images/board-${it.b}.webp`);g.save();round(g,x,y,w,h,r);g.clip();if(im.complete&&im.naturalWidth){const k=Math.max(w/im.naturalWidth,h/im.naturalHeight);if(h>w){g.translate(x+w/2,y+h/2);g.rotate(Math.PI/2);const q=Math.max(h/im.naturalWidth,w/im.naturalHeight);g.drawImage(im,-im.naturalWidth*q/2,-im.naturalHeight*q/2,im.naturalWidth*q,im.naturalHeight*q)}else g.drawImage(im,x+w/2-im.naturalWidth*k/2,y+h/2-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k)}else{g.fillStyle="#bbb";g.fillRect(x,y,w,h)}g.restore();round(g,x,y,w,h,r);g.strokeStyle="rgba(0,0,0,.22)";g.lineWidth=.8;g.stroke()};
  const soft=(x,y,w,h,r,c)=>{g.fillStyle=c;round(g,x,y,w,h,r);g.fill();g.strokeStyle="rgba(0,0,0,.18)";g.lineWidth=.8;g.stroke()};
  if(it.type==="bed"){const hb=STYLE[s.c]?.hb,t=hb?(hb==="roll"?30:13):0;tp(L+6,T+t+3,w-12,d-t-9,3);if(hb){g.fillStyle="rgba(0,0,0,.16)";g.fillRect(L,T+t-1.5,w,1.5);const n=w>135?2:1,pw=n>1?w*.4:w*.6;for(let i=0;i<n;i++)soft(n>1?(i?w*.035:-w*.035-pw):-pw/2,T+t+7,pw,36,9,"#f8f6f1")}}
- else{const q=SOFA[s.c]||{},a=q.bed?5:wd?9:q.arm||4,t=q.bed?5:wd?10:26;tp(L+a+1,T+t+1,w-a*2-2,d-t-6,3);if(!q.bed){if(!wd)for(const i of[0,1])soft(i?1:L+a+1,T+5,w/2-a-2,22,6,s.color);else{g.fillStyle="rgba(0,0,0,.2)";g.fillRect(L,T+7,w,2)}}}
+ else{const q=SOFA[s.c]||{},a=q.bed||q.day?5:wd?9:q.arm||4,t=q.bed||q.day?5:wd?10:26;tp(L+a+1,T+t+1,w-a*2-2,d-t-6,3);if(q.day)soft(L+13,T+6,w-26,q.bolster?18:34,8,s.color);else if(!q.bed){if(!wd)for(const i of[0,1])soft(i?1:L+a+1,T+5,w/2-a-2,22,6,s.accent||s.color);else{g.fillStyle="rgba(0,0,0,.2)";g.fillRect(L,T+7,w,2)}}}
  g.restore()}
 const gapLines=it=>{const q=gaps(it);if(!q)return[];const[a,b]=half(spec(it),it.r);return[[q.left,it.x-a,it.y,q.r.x,it.y],[q.right,it.x+a,it.y,q.r.x+q.r.w,it.y],[q.top,it.x,it.y-b,it.x,q.r.y],[q.bottom,it.x,it.y+b,it.x,q.r.y+q.r.h]].filter(v=>v[0]>=1)};
 const meter=v=>v>=100?(v/100).toFixed(2).replace(/0$/,"")+"m":Math.round(v)+"cm";

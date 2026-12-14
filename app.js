@@ -74,7 +74,7 @@ function listPane(type){
  return`${w?`<p class="swap">${esc(spec(w).name)} 자리에 놓을 ${josa(n,"을","를")} 골라 주세요. <button type="button" data-k="unswap">그만두기</button></p>`:`<h2 class="first">${josa(n,"을","를")} 누르면 방에 놓여요</h2>`}
  ${type==="bed"?`<div class="seg" role="group" aria-label="사이즈">${seg([["","전체"],...Object.entries(SIZES)],F.bed,"z")}</div>`:""}
  <div class="cards">${list.map(x=>{const o=START(x,F[type]),f=x.f[o.f];return`<button type="button" data-add='${esc(JSON.stringify(o))}'><span style="${cutOf(type,f.cut)}"></span><b>${esc(x.c)}</b><small>${esc(type==="bed"?SIZES[o.z]:o.z)}</small><small>${won(price(f,o.z,o.b))}</small></button>`}).join("")}</div>
- <p class="note">크기가 정확히 확인된 ${n}만 방에 놓을 수 있어요. 전체 모델은 <a href="#${type}s">${n} 보기</a>에 있어요.</p>`}
+ <p class="note">크기는 모두 공식몰 상품 페이지에 적힌 규격이에요. 사진은 <a href="#${type}s">${n} 보기</a>에서 크게 볼 수 있어요.</p>`}
 function etcPane(){
  return`<h2 class="first">문과 창문</h2><p>문과 창문을 달아 두면 침대가 문에 걸리는지 알 수 있어요.</p><div class="acts"><button type="button" data-k="door">문 달기</button><button type="button" data-k="win">창문 달기</button></div>
  <form id="ownForm"><h2>집에 있는 가구</h2><p>옷장이나 책상 크기를 재서 넣으면 침대와 같이 놓아볼 수 있어요.</p><label class="num wide" for="on">이름<span><input id="on" maxlength="10" required placeholder="옷장"></span></label><div class="two">${num("ow","폭","",'required max="600"')}${num("od","깊이","",'required max="600"')}${num("oh","높이","",'required max="260"')}</div><button class="go">방에 놓기</button></form>`}
@@ -86,7 +86,7 @@ function itemPane(it){
  if(!it.ref){const own=it.type==="own";return`${head}<h1>${esc(s.name)}</h1>${state}<div class="two">${num("i-w","폭",it.w,'max="600"')}${own?num("i-d","깊이",it.d,'max="600"')+num("i-h","높이",it.h,'max="260"'):""}</div>${own?"":"<p>끌면 벽을 따라 움직여요.</p>"}${it.type==="door"?`<h2>여는 방향</h2><div class="seg">${seg([["","방 안쪽으로"],["1","방 바깥으로"]],it.o?"1":"","out")}</div>`:""}${where}`}
  const x=byId(it.ref),f=x.f[it.f],zs=okSizes(x,f),all=Object.keys(f.sku),fins=okFins(x),c=f.col?.[it.c],bed=it.type==="bed";
  return`${head}<div class="hero" style="${cell(f.pic[0],f.pic[1]+(c?.[1]??0))}" role="img" aria-label="${esc(x.c)} 사진"></div><h1>${esc(x.c)}</h1><p>${esc(x.t)}</p>${state}
- <h2>${bed?"사이즈":"크기"}<span>${s.w} × ${s.d}cm, 높이 ${s.h}cm</span></h2>${bed?`<div class="seg">${seg(zs.map(z=>[z,SIZES[z]]),it.z,"size")}</div>`:""}${all.length>zs.length?`<p class="note">크기가 확인된 ${bed?"사이즈":"구성"}만 보여요.</p>`:""}
+ <h2>${bed?"사이즈":"크기"}<span>${s.w} × ${s.d}cm, 높이 ${s.h}cm</span></h2>${bed||zs.length>1?`<div class="seg">${seg(zs.map(z=>[z,SIZES[z]||z]),it.z,"size")}</div>`:""}${all.length>zs.length?`<p class="note">카우치는 꺾인 부분의 크기가 공식몰에 없어 방에 놓을 수 없어요.</p>`:""}
  ${f.x?.includes("별도")?`<p class="note">${esc(josa(f.x.replace(" 별도",""),"은","는"))} 따로 파는 제품이라 이 크기에 들어 있지 않아요.</p>`:""}
  ${fins.length>1?`<h2>마감</h2><div class="seg">${seg(fins.map(i=>[String(i),x.f[i].n]),String(it.f),"fin")}</div>`:""}
  ${f.col?`<h2>색상<span>${esc(c[0])}</span></h2><div class="dots">${f.col.map((v,i)=>`<button type="button" data-col="${i}" aria-pressed="${i===it.c}" aria-label="${esc(v[0])}" title="${esc(v[0])}" style="background:${paint(v[0])}"></button>`).join("")}</div>`:""}
@@ -158,13 +158,13 @@ function photo(){
 const savePhoto=()=>photo().toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="내 방 배치.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say("지금 화면을 사진으로 저장했어요.")},"image/png");
 
 // ── 침대·쇼파 보기 ──
-const L={type:"bed",z:"",k:"",ok:false},ORDER=Object.keys(SIZES),bySize=(a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b);
+const L={type:"bed",z:"",k:""},ORDER=Object.keys(SIZES),bySize=(a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b);
 function drawList(){
  const bed=L.type==="bed",all=ALL.filter(x=>x.type===L.type),kinds=[...new Set(all.flatMap(x=>x.f.map(f=>f.k)))];$("listName").textContent=bed?"침대":"쇼파";
- $("filters").innerHTML=`${bed?`<div class="seg" role="group" aria-label="사이즈">${seg([["","모든 사이즈"],...Object.entries(SIZES)],L.z,"z")}</div>`:""}<div class="seg" role="group" aria-label="소재">${seg([["","모든 소재"],...kinds.map(k=>[k,k])],L.k,"m")}</div><div class="seg"><button type="button" id="onlyOk" aria-pressed="${L.ok}">방에 놓을 수 있는 것만</button></div>`;
- const R=all.map(x=>({x,i:x.f.findIndex(f=>(!L.z||f.sku[L.z])&&(!L.k||f.k===L.k)&&(!L.ok||(L.z?okSizes(x,f).includes(L.z):okSizes(x,f).length)))})).filter(o=>o.i>=0);$("count").textContent=`${R.length}종`;
+ $("filters").innerHTML=`${bed?`<div class="seg" role="group" aria-label="사이즈">${seg([["","모든 사이즈"],...Object.entries(SIZES)],L.z,"z")}</div>`:""}<div class="seg" role="group" aria-label="소재">${seg([["","모든 소재"],...kinds.map(k=>[k,k])],L.k,"m")}</div>`;
+ const R=all.map(x=>({x,i:x.f.findIndex(f=>(!L.z||f.sku[L.z])&&(!L.k||f.k===L.k))})).filter(o=>o.i>=0);$("count").textContent=`${R.length}종`;
  $("grid").innerHTML=R.map(({x,i})=>{const f=x.f[i],z=L.z||(f.sku.Q?"Q":Object.keys(f.sku).sort(bySize)[0]),put=x.f.findIndex(v=>(!L.k||v.k===L.k)&&(L.z?okSizes(x,v).includes(L.z):okSizes(x,v).length));return`<article><a href="#${x.id}"><span style="${cutOf(x.type,f.cut)}"></span><h2>${esc(x.c)}</h2><p>${esc(x.t)}</p><b>${esc(SIZES[z]||z)} ${won(price(f,z,baseBoard(f,z)))}</b></a>${put>=0?`<button type="button" data-put="${x.id}" data-fi="${put}">내 방에 놓기</button>`:""}</article>`}).join("")||`<p>조건에 맞는 제품이 없어요. 사이즈나 소재를 바꿔 보세요.</p>`}
-$("filters").onclick=e=>{const k=e.target.closest("button");if(!k)return;const d=k.dataset;if(d.z!=null)L.z=d.z;if(d.m!=null)L.k=d.m;if(k.id==="onlyOk")L.ok=!L.ok;drawList()};
+$("filters").onclick=e=>{const k=e.target.closest("button");if(!k)return;const d=k.dataset;if(d.z!=null)L.z=d.z;if(d.m!=null)L.k=d.m;drawList()};
 const putIn=o=>{history.pushState(null,"","#room");route("room");if(mode==="scale"){load(before);before=null;line=null}if(mode)setMode("");if(view==="2d")setView("3d");tab=o.type;add(o);focusRoom();drawPanel(true);say(`${josa(spec(cur()).name,"을","를")} 방에 놓았어요. 끌어서 옮겨 보세요.`)};
 $("grid").onclick=e=>{const k=e.target.closest("[data-put]");if(!k)return;const x=byId(k.dataset.put),i=+k.dataset.fi,f=x.f[i],zs=okSizes(x,f),z=zs.includes(L.z)?L.z:zs.includes("Q")?"Q":zs[0];putIn({type:x.type,ref:x.id,f:i,z,b:baseBoard(f,z),c:Math.max(0,f.mc??0)})};
 let one=null; // 제품 창: x 제품, f 마감, z 사이즈, b 판재, c 색, p 사진
@@ -176,8 +176,8 @@ function drawOne(){
  ${x.f.length>1?`<h2>마감</h2><div class="seg">${seg(x.f.map((v,i)=>[String(i),v.n]),String(one.f),"fin")}</div>`:""}
  <h2>${bed?"사이즈":"구성"}</h2><div class="seg">${seg(Object.keys(f.sku).sort(bySize).map(k=>[k,SIZES[k]||k]),z,"size")}</div>
  <h2>판재<span>${feel(Bd(one.b))}</span></h2>${stones(table(f,z),one.b,"bx-")}
- <dl><div><dt>소재</dt><dd>${esc(f.m)}</dd></div>${m?`<div><dt>크기</dt><dd>폭 ${m.w} × 길이 ${m.d} × 높이 ${m.h}cm</dd></div>`:""}${f.x?`<div><dt>구성</dt><dd>${esc(f.x)}</dd></div>`:""}</dl>
- <p class="price"><b>${won(price(f,z,one.b))}</b>할인가, 기본 보료</p>${m?`<button type="button" class="big" id="put">내 방에 놓아보기</button>`:""}<div class="acts"><a href="${MALL+f.sku[z][0]}" target="_blank" rel="noopener">공식몰에서 보기</a></div></div>`;
+ <dl>${f.m?`<div><dt>소재</dt><dd>${esc(f.m)}</dd></div>`:""}${m?`<div><dt>크기</dt><dd>폭 ${m.w} × 길이 ${m.d} × 높이 ${m.h}cm</dd></div>`:""}${f.x?`<div><dt>구성</dt><dd>${esc(f.x)}</dd></div>`:""}</dl>
+ <p class="price"><b>${won(price(f,z,one.b))}</b>할인가, 기본 보료</p>${okSizes(x,f).includes(z)?`<button type="button" class="big" id="put">내 방에 놓아보기</button>`:""}<div class="acts"><a href="${MALL+f.sku[z][0]}" target="_blank" rel="noopener">공식몰에서 보기</a></div></div>`;
  if(keep&&$(keep)&&$("box").contains($(keep)))$(keep).focus({preventScroll:true})}
 $("box").onclick=e=>{
  if(e.target===$("box"))return $("box").close();const k=e.target.closest("button");if(!k)return;const d=k.dataset,x=one.x;
@@ -196,7 +196,7 @@ function route(h=location.hash.slice(1)||"room"){
  const x=byId(h),p=x||h==="beds"||h==="sofas"?"list":h==="stores"?"stores":"room",key="#"+(p==="room"?"room":x?x.type+"s":h);
  for(const n of["room","list","stores"])$("p-"+n).hidden=n!==p;document.body.classList.toggle("app",p==="room");
  $$("header nav a").forEach(a=>a.getAttribute("href")===key?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
- if(p==="list"){const t=x?x.type:h==="beds"?"bed":"sofa";if(t!==L.type)Object.assign(L,{type:t,z:"",k:"",ok:false});drawList();if(!x&&!$("box").open)scrollTo(0,0)}
+ if(p==="list"){const t=x?x.type:h==="beds"?"bed":"sofa";if(t!==L.type)Object.assign(L,{type:t,z:"",k:""});drawList();if(!x&&!$("box").open)scrollTo(0,0)}
  if(x)openOne(x);else if($("box").open)$("box").close();
  if(p==="stores"){drawStores();scrollTo(0,0)}if(p==="room"){scrollTo(0,0);draw2();D3.ask()}}
 addEventListener("hashchange",()=>route());

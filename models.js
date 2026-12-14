@@ -1,6 +1,7 @@
 "use strict";
 // 3D 가구 모형. 폭·길이·높이·앉는 높이는 실제 규격(cm), 모양은 제품 사진을 보고 단순화했습니다.
-const WOOD={"204":"#a9764e","250":"#bd8e63","260":"#b67647","223":"#a66f47","2755":"#5f4636","103":"#5c332a","205":"#cda97b","5221":"#9a6937","6652":"#6d462e",B223:"#a9764f",S104:"#54261e"};
+const WOOD={"204":"#a9764e","250":"#bd8e63","260":"#b67647","223":"#a66f47","2755":"#5f4636","103":"#5c332a","205":"#cda97b","5221":"#9a6937","6652":"#6d462e",B223:"#a9764f",S104:"#54261e",
+ "230":"#a4693f","103R":"#4a2320","106":"#4f231a","105":"#a8743a","804":"#57392b","608":"#42191a","6006":"#8a4a2a","6083":"#8f6c40","6081":"#a87a48","6650":"#6f4a32","6111":"#7d4e39","7637":"#8c5f33","7631":"#95602f","7770":"#5d4331","8204":"#94602f","9505":"#83482a","154":"#c08f50",S154:"#c08f50"};
 const STYLE={
  "757":{hb:"tiers",base:"lid",leg:"steel"},"767":{hb:"tiers",base:"lid",leg:"steel"},
  "716":{hb:"flat",light:1,base:"lid",leg:"steel"},"715":{hb:"flat",base:"lid",leg:"steel"},
@@ -11,13 +12,27 @@ const STYLE={
  "204":{hb:"plank",light:1,base:"plank"},"250":{hb:"slat",base:"thin",leg:"taper"},
  "260":{hb:"tall",base:"plinth"},"223":{hb:"plank",light:1,base:"thin",leg:"post"},
  "2755":{hb:"moon",base:"classic",leg:"post"},"103":{hb:"wave",base:"classic",leg:"curve"},
- "307":{hb:"roll",base:"low"},B708:{base:"block",leg:"pin"}
+ "307":{hb:"roll",base:"low"},B708:{base:"block",leg:"pin"},
+ // sleigh: up 윗선이 솟는 높이, foot 발치 모양, top 헤드보드 꼭대기 장식
+ "230":{hb:"drawer",base:"bow",leg:"post"},"103R":{hb:"wave",base:"classic",leg:"curve",tuft:1},
+ "106":{hb:"poster",base:"classic",leg:"turned"},"105":{hb:"wave",base:"classic",leg:"curve"},
+ "804":{hb:"sleigh",up:14,base:"classic",leg:"curve"},"608":{hb:"panel",base:"foot"},
+ "6006":{hb:"sleigh",up:22,ball:1,base:"classic",foot:"roll",leg:"stump"},"6083":{hb:"sleigh",up:5,base:"rail",foot:"roll",leg:"stump"},
+ "6081":{hb:"sleigh",up:6,base:"rail",foot:"roll",leg:"stump"},"6650":{hb:"frames",n:2,up:9,base:"rail",leg:"stump"},
+ "6111":{hb:"frames",n:1,up:0,base:"rail",leg:"block"},"7637":{hb:"sleigh",up:0,base:"rail",foot:"roll",leg:"stump"},
+ "7631":{hb:"sleigh",up:7,base:"rail",leg:"stump"},"7770":{hb:"sleigh",up:9,ball:1,base:"rail",leg:"stump"},
+ "8204":{hb:"sleigh",up:3,base:"rail",leg:"stump"},"9505":{hb:"sleigh",up:5,pad:"#7a3a2c",base:"rail",foot:"roll",leg:"stump"},
+ B715:{base:"lid",leg:"steel"},B223:{base:"float",leg:"taper"},보료:{base:"mat"}
 };
 const SOFA={
  "772":{arm:30,up:18,back:2,leg:"pin",soft:1},"921":{arm:26,up:20,back:2,leg:"low"},"922":{arm:22,up:20,back:2,leg:"low"},
  "609":{arm:34,up:22,back:2,leg:"low",tuft:1},"604":{arm:16,up:16,back:2,leg:"pin"},
  "205":{wood:"pads",pads:["#2b3b63","#9a9a98"]},"5221":{wood:"plank"},"6652":{wood:"slat"},B223:{bed:1},
- S355:{arm:0,back:2,leg:"pin"},S104:{wood:"pads",pads:["#4a4440","#4a4440"],wave:1}
+ S355:{arm:24,one:1,up:14,back:2,leg:"pin"},S104:{wood:"pads",pads:["#4a4440","#4a4440"],wave:1},
+ "770":{arm:30,up:16,back:2,leg:"pin"},"353":{arm:26,up:26,back:2,leg:"low",soft:1},"355":{arm:24,one:1,up:14,back:2,leg:"pin"},
+ "925":{arm:26,up:18,back:2,leg:"pin",soft:1},"928":{arm:28,up:20,back:2,leg:"pin"},"606":{arm:30,up:16,back:2,leg:"low"},
+ S711:{day:1,leg:"pin"},S712:{day:1,bolster:1,leg:"pin"},
+ "6650":{wood:"frames"},"154":{wood:"cloth"},S154:{wood:"cloth"},"204":{wood:"planks"},"103R":{wood:"tuft"},"804":{wood:"plank"},"2755":{wood:"moon"}
 };
 
 const M3=(()=>{
@@ -65,6 +80,8 @@ const M3=(()=>{
    else if(kind==="pin")put(g,cyl(1.7,.8,L),pin(),x,L/2,z,0,x<0?-.12:.12);
    else if(kind==="block")put(g,rbox(13,L+16,13,2),m,x*1.02,(L+16)/2,z);
    else if(kind==="post")put(g,rbox(7,L,7,.8,0,1),m,x*1.04,L/2,z);
+   else if(kind==="stump"){const s=x<0?-1:1;put(g,rbox(14,L+9,16,4.5),m,s*(w/2-7),(L+9)/2,z<0?z0+9:d/2-8);put(g,rbox(17,8,19,3.5),m,s*(w/2-8.5),4,z<0?z0+10:d/2-9.5)}
+   else if(kind==="turned"){const s=x<0?-1:1,X=s*(w/2-5),Z=z<0?z0+5:d/2-5;put(g,cyl(4.6,3.4,L+20),m,X,(L+20)/2,Z);put(g,new THREE.SphereGeometry(5,16,12),m,X,5,Z);if(z>0){put(g,cyl(5,4,5),m,X,L+21,Z);put(g,new THREE.SphereGeometry(5,16,12),m,X,L+27,Z)}}
    else if(kind==="taper")put(g,cyl(3.6,1.8,L),m,x,L/2,z,z<0?-.1:.1,x<0?-.16:.16);
    else if(kind==="curve"){const s=x<0?-1:1,c=new THREE.CatmullRomCurve3([new THREE.Vector3(s*(w/2-5),L+8,z),new THREE.Vector3(s*(w/2-1),L*.75,z+2),new THREE.Vector3(s*(w/2-6),L*.3,z),new THREE.Vector3(s*(w/2-2),1.5,z+3)]);put(g,uv(new THREE.TubeGeometry(c,20,4.2,10)),m);put(g,new THREE.SphereGeometry(4.6,14,10),m,s*(w/2-2),3.4,z+3)}
   }};
@@ -78,7 +95,7 @@ const M3=(()=>{
  function bed(o){
   const g=new THREE.Group(),st=STYLE[o.c]||{},{w,d}=o,none=!st.hb,H=o.h,S=none?H:o.s||45,wd=o.kind==="원목",tint=WOOD[o.c]||"#a9764e";
   const m=wd?wood(tint):skin(o)(o.color),m2=wd?wood(tint,.72):o.accent?skin(o)(o.accent):m,z0=-d/2,f=d/2;
-  const T=none?0:({roll:34,puff:20,channel:12,loose:16,tall:5,wave:7,moon:7,plank:7,slat:6}[st.hb]||12),z=z0+T,zc=(z+f)/2,D=f-z,L={lid:14,block:13,round:9,low:0,plank:0,plinth:0,thin:S-21,classic:S-22}[st.base]??14;
+  const T=none?0:({roll:34,puff:20,channel:12,loose:16,tall:5,wave:7,moon:7,plank:7,slat:6,drawer:6,poster:8,sleigh:13,panel:9,frames:8}[st.hb]||12),z=z0+T,zc=(z+f)/2,D=f-z,L={lid:14,block:13,round:9,low:0,plank:0,plinth:0,thin:S-21,classic:S-22,rail:S-22,bow:S-22,foot:0,float:S-21,mat:0}[st.base]??14;
   // 하부
   const frame=(h,ww=w,dd=D)=>put(g,rbox(ww,h,dd,Math.min(3.2,h/2)),m,0,S-.8-h/2,zc);
   if(st.base==="lid"){frame(13);put(g,rbox(w-3,S-14-L,D-2,3),m,0,L+(S-14-L)/2,zc)}
@@ -88,8 +105,14 @@ const M3=(()=>{
   if(st.base==="plank"){put(g,rbox(w-3,S-4,D-3,.5),m2,0,(S-4)/2,zc);const n=Math.round(w/14),k=Math.round(D/18);for(let i=0;i<n;i++)put(g,rbox(w/n-.5,S-8,2.4,.4,0,1),m,-w/2+w/n*(i+.5),(S-8)/2+1,f-1.2);for(let i=0;i<k;i++)for(const s of[-1,1])put(g,rbox(2.4,S-8,D/k-.5,.4,0,1),m,s*(w/2-1.2),(S-8)/2+1,z+D/k*(i+.5));for(const s of[-1,1])put(g,rbox(5,5,D,.6),m,s*(w/2-2.5),S-3,zc);put(g,rbox(w,5,5,.6),m,0,S-3,f-2.5)}
   if(st.base==="thin"||st.base==="plinth"){const h=13,pl=st.base==="plinth";put(g,rbox(w-(pl?0:5),h,D-3,2),fabric(pl?"#cfccc6":"#5b4c41"),0,S-.8-h/2,zc);if(pl){for(const s of[-1,1])put(g,rbox(w/2-1,S-16,D-4,.6),m,s*w/4,(S-16)/2,zc)}else put(g,rbox(w,7,D,.8),m,0,S-17.5,zc)}
   if(st.base==="classic"){for(const s of[-1,1])put(g,rbox(6,18,D,1),m,s*(w/2-5),S-10,zc);put(g,rbox(w-12,6,D-4,.5),m2,0,S-6,zc);put(g,plate(apron(w-6,22),6,1.2),m,0,S-21,f-6)}
-  if(st.leg)leg(g,st.leg,w,d,st.leg==="curve"?S-20:L+1,st.leg==="block"?m2:m,z0+(st.base==="thin"||st.base==="classic"?0:T*.4));
-  board(g,o.board,w-(st.base==="thin"||st.base==="plinth"?9:13),D-(st.base==="thin"?8:9),S,zc-(T?1:0));
+  if(st.base==="rail"){for(const s of[-1,1])put(g,rbox(7,20,D,1.2),m,s*(w/2-5),S-11,zc);if(st.foot!=="roll")put(g,rbox(w-8,20,7,1.2),m,0,S-11,f-5);put(g,rbox(w-12,6,D-4,.5),m2,0,S-6,zc)}
+  if(st.foot==="roll"){const o=put(g,cyl(8,8,w-4),m,0,S-9,f-8,0,Math.PI/2);o.geometry=uv(o.geometry,1);put(g,rbox(w-10,12,5,1),m,0,S-18,f-8)}
+  if(st.base==="bow"){const q=new THREE.Shape(),a=w/2;q.moveTo(-a,0);q.lineTo(-a,22);q.lineTo(a,22);q.lineTo(a,0);q.quadraticCurveTo(0,13,-a,0);put(g,plate(q,4,.6),m,0,S-23,f-5);for(const s of[-1,1])put(g,rbox(4,20,D,.6),m,s*(w/2-2),S-11,zc);put(g,rbox(w-8,6,D-4,.5),m2,0,S-6,zc)}
+  if(st.base==="foot"){for(const s of[-1,1])put(g,rbox(5,20,D,.8),m,s*(w/2-6),S-11,zc);put(g,rbox(w-12,6,D-4,.5),m2,0,S-6,zc);put(g,rbox(w-4,S+8,6,1),m,0,(S+8)/2+6,f-6);put(g,rbox(w,4,11,1.2),m,0,S+16,f-6);put(g,rbox(w,4,11,1.2),m,0,9,f-6);put(g,rbox(w-30,S-16,3,1.4,1),fabric(o.color),0,S/2+11,f-2.4);for(const s of[-1,1])for(const z of[f-6,z0+6])put(g,new THREE.SphereGeometry(5.4,16,12),m,s*(w/2-8),5,z)}
+  if(st.base==="float"){put(g,rbox(w-6,11,D-6,1.6),fabric("#5f564d"),0,S-6.3,zc);put(g,rbox(w,3,D,1),m,0,S-13,zc);put(g,rbox(w-12,10,D-12,.8),m,0,S-19,zc)}
+  if(st.base==="mat"){put(g,rbox(w,H,D,2.5),m,0,H/2,zc);put(g,rbox(w-12,1.2,D-26,.5),plain("#ece6da",.95),0,H+.2,zc+8);return g}
+  if(st.leg)leg(g,st.leg,w,d,st.leg==="curve"||st.leg==="stump"||st.leg==="turned"?S-20:st.base==="float"?S-21:st.base==="bow"||st.base==="rail"?S-18:L+1,st.leg==="block"?m2:m,z0+(/^(thin|classic|rail|bow)$/.test(st.base)?0:T*.4));
+  board(g,o.board,w-(st.base==="foot"?18:st.base==="thin"||st.base==="plinth"||st.base==="float"?9:13),D-(st.base==="foot"?16:st.foot==="roll"?18:st.base==="thin"?8:9),S,zc-(st.base==="foot"?5:st.foot==="roll"?6:T?1:0));
   // 헤드보드
   const y0=Math.max(4,S-16),h=H-y0,zh=z0+T/2;
   if(st.hb==="tiers"){for(let i=0;i<2;i++)put(g,rbox(w,h/2-.3,T,4.6),m,0,y0+h/4+i*h/2,zh)}
@@ -106,25 +129,41 @@ const M3=(()=>{
   if(st.hb==="tall"){for(let i=0;i<3;i++)put(g,rbox(w/3-.5,H,T,.6,0,1),m,-w/2+w/3*(i+.5),H/2,zh)}
   if(st.hb==="moon"){const s=new THREE.Shape();s.moveTo(-w/2+3,0);s.lineTo(-w/2,H-4);s.quadraticCurveTo(0,H-11,w/2,H-4);s.lineTo(w/2-3,0);s.closePath();const k=new THREE.Path();const cy=H+w*.2,R=w*.44;k.absarc(0,cy,R,Math.PI*1.24,Math.PI*1.76,false);k.absarc(0,cy+5.5,R,Math.PI*1.76,Math.PI*1.24,true);s.holes.push(k);put(g,plate(s,T,.8),m,0,1,z0)}
   if(st.hb==="wave"){put(g,plate(crown(w,H-12,17),T-1,1.3),m2,0,12,z0);put(g,plate(crown(w-18,H-y0-10,14),3,1),m,0,y0+3,z0+T-2.6);for(const s of[-1,1])put(g,rbox(7,H-18,8,1.6,0,1),m2,s*(w/2-4.5),(H-18)/2,z0+4)}
+  if(st.hb==="drawer"){put(g,rbox(w-10,H-12,3,.4),m2,0,(H-12)/2+12,z0+1.5);const b=S-4,q=(H-b-3)/3;for(let i=0;i<3;i++)put(g,rbox(w-16,q-1.2,3,.6),m,0,b+q*(i+.5),z0+4);for(const s of[-1,1])put(g,rbox(4,H-10,T,.6,0,1),m,s*(w/2-7),(H-10)/2+10,zh);put(g,rbox(w-10,3,T,.6),m,0,H-1.5,zh)}
+  if(st.hb==="poster"){put(g,plate(crown(w-18,H-14,17),5,1.2),m,0,14,z0+1);put(g,plate(crown(w-38,H-S-12,11),2,.8),m2,0,S+3,z0+6);for(const s of[-1,1]){const X=s*(w/2-5);put(g,cyl(3.2,4.4,H-26),m,X,(H-26)/2+14,z0+5);for(const[y,q]of[[S+12,5],[H-24,4.6],[H-9,3.4]])put(g,new THREE.SphereGeometry(q,16,12),m,X,y,z0+5)}}
+  if(st.hb==="sleigh"){const t=st.up||0,p=new THREE.Shape(),a=w/2-5,h=H-12;p.moveTo(-a,0);p.lineTo(-a,h-t);if(t)p.bezierCurveTo(-a*.6,h-t,-a*.45,h,0,h),p.bezierCurveTo(a*.45,h,a*.6,h-t,a,h-t);else p.lineTo(a,h);p.lineTo(a,0);p.closePath();put(g,plate(p,6,1),m,0,12,z0+5);
+   const i=new THREE.Shape(),b=a-9,k=h-S-2;i.moveTo(-b,0);i.lineTo(-b,k-t*.9-5);if(t)i.bezierCurveTo(-b*.6,k-t*.9-5,-b*.45,k-5,0,k-5),i.bezierCurveTo(b*.45,k-5,b*.6,k-t*.9-5,b,k-t*.9-5);else i.lineTo(b,k-5);i.lineTo(b,0);i.closePath();put(g,plate(i,2.4,.8),st.pad?leather(st.pad):m2,0,S+5,z0+11);
+   for(const s of[-1,1]){put(g,rbox(9,H-t-4,11,3.4,0,1),m,s*(w/2-4.5),(H-t-4)/2,z0+7);const o=put(g,cyl(5.6,5.6,10),m,s*(w/2-5),H-t-5,z0+5.6,0,Math.PI/2);o.geometry=uv(o.geometry)}
+   if(!t){const o=put(g,cyl(5.6,5.6,w-8),m,0,H-5.6,z0+5.6,0,Math.PI/2);o.geometry=uv(o.geometry,1)}if(st.ball)for(const s of[-1,1])put(g,new THREE.SphereGeometry(6.4,18,14),m,s*(w/2-6),H-t-5,z0+6.4)}
+  if(st.hb==="panel"){put(g,rbox(w-8,H-8,5,.8),m,0,(H-8)/2+6,z0+3);put(g,rbox(w,4,T+3,1.2),m,0,H-2,zh+1);put(g,rbox(w-4,3,T+1,1),m,0,H-5.5,zh+.5);put(g,rbox(w-34,H-S-26,3.4,1.6,1),fabric(o.color),0,(H+S)/2-1,z0+6);for(const s of[-1,1])put(g,rbox(9,H-8,T-1,1.2,0,1),m,s*(w/2-8.5),(H-8)/2+4,zh)}
+  if(st.hb==="frames"){const t=st.up||0,y=S+2,n=st.n,c=n>1?(w-44)/n:w-64;put(g,rbox(w-8,9,6,1),m,0,y+2,zh);if(t)put(g,plate(crown(w-10,19,t),5,1),m,0,H-19,z0+2);else put(g,rbox(w,8,7,.8),m,0,H-4,zh);
+   for(let i=0;i<n;i++)put(g,rbox(c-5,H-y-18,3.4,1),m2,(i-(n-1)/2)*c,(H+y)/2-5,zh);for(const s of[-1,1])for(const q of n>1?[0,18]:[0,12,24])put(g,rbox(q?4:8,H-(q?y+6:t*.5),q?5:8,1.2,0,1),m,s*(w/2-4-q),q?(H+y)/2-3:(H-t*.5)/2,zh);if(n>1)put(g,rbox(5,H-y-14,5,1,0,1),m,0,(H+y)/2-5,zh)}
+  if(st.tuft){const a=w-24,b=H-S-15,c=leather(o.color&&o.kind!=="원목"?o.color:"#1d5566");put(g,rbox(a,b,5,2.4,1),c,0,S+b/2+4,z0+T);for(let y=0;y<3;y++)for(let i=0;i<7-(y%2);i++)put(g,new THREE.SphereGeometry(1.1,8,6),c,(i-(6-(y%2))/2)*a/7.4,S+b/2+4+(y-1)*b*.27,z0+T+2.6);put(g,rbox(w-34,11,2,1,1),c,0,S-10,f-1)}
   // 베개
   if(!none){const n=w>135?2:1,pw=Math.min(62,w*.4),pm=mat("pillow",()=>({color:"#f6f3ec",roughness:1}));for(let i=0;i<n;i++)put(g,rbox(n>1?pw:Math.min(64,w*.58),13,38,6.4,1),pm,n>1?(i?1:-1)*(w*.235):0,S+7,z+24,.16)}
   return g}
 
  function sofa(o){
   const g=new THREE.Group(),st=SOFA[o.c]||{arm:20,up:18,back:2,leg:"pin"},{w,d}=o,H=o.h,S=o.s||(st.bed?H:Math.min(43,H*.46)),z0=-d/2,f=d/2,wd=!!st.wood||st.bed;
-  const tint=WOOD[o.c]||"#a9764e",m=wd?wood(tint):skin(o)(o.accent||o.color),c2=wd?wood(tint,.75):skin(o)(o.color);
+  const tint=WOOD[o.c]||"#a9764e",m=wd?wood(tint):skin(o)(o.color),c2=wd?wood(tint,.75):skin(o)(o.accent||o.color);
   if(st.bed){put(g,rbox(w-5,13,d-5,2),fabric("#5b4c41"),0,S-7.3,0);put(g,rbox(w,6,d,.8),m,0,S-17,0);leg(g,"taper",w,d,S-19,m,z0);board(g,o.board,w-12,d-12,S,0);return g}
+  if(st.day){const L=13;put(g,rbox(w,S-L-1,d,2.6),m,0,L+(S-L-1)/2,0);leg(g,"pin",w,d,L,m,z0);board(g,o.board,w-12,d-12,S,0);if(st.bolster){const r=(H-S)/2,o=put(g,cyl(r,r,w-30),c2,0,S+r,z0+14,0,Math.PI/2);o.geometry=uv(o.geometry)}else put(g,rbox(w-26,H-S,34,4.4,1),c2,0,(S+H)/2,z0+20);return g}
   if(wd){const a=9,B=8;
    put(g,rbox(w-4,13,d-6,1),m,0,S-8,1);put(g,plate(apron(w-8,15),4,1),m,0,S-18,f-5);
    for(const s of[-1,1]){put(g,rbox(a,S+20,a,1.4,0,1),m,s*(w/2-a/2),(S+20)/2,f-a/2);put(g,rbox(a,H-5,a,1.4,0,1),m,s*(w/2-a/2),(H-5)/2,z0+a/2);put(g,rbox(a+2,4,d-4,1.4),m,s*(w/2-a/2),S+20,1);for(let i=1;i<4;i++)put(g,rbox(3,18,4,.6,0,1),m,s*(w/2-a/2),S+9,z0+d*i/4)}
    const bw=w-a*2,bh=H-S,by=S-2;
-   if(st.wood==="slat"){put(g,rbox(bw,9,5,1),m,0,H-5,z0+B/2);put(g,rbox(bw,6,5,1),m,0,S+3,z0+B/2);const n=Math.round(bw/13);for(let i=0;i<n;i++)put(g,rbox(bw/n*.62,bh-10,3,.6,0,1),m,-bw/2+bw/n*(i+.5),S+bh/2,z0+B/2)}
+   if(st.wood==="planks"){put(g,rbox(bw+4,bh+6,4,.6),c2,0,S+bh/2-4,z0+2.5);const n=Math.round(bw/13);for(let i=0;i<n;i++)put(g,rbox(bw/n-.6,bh-20,2.4,.5,0,1),m,-bw/2+bw/n*(i+.5),S+(bh-20)/2+1,z0+5.4);shelf(g,bw,12,H-9,z0+6,m)}
+   else if(st.wood==="frames"){put(g,plate(crown(bw+4,16,7),5,1),m,0,H-16,z0+1);put(g,rbox(bw,7,5,1),m,0,S+3,z0+4);for(const s of[-1,1]){put(g,rbox(bw/2-34,bh-18,4,1),c2,s*(bw/4-2),S+bh/2-2,z0+4);put(g,rbox(5,bh-10,5,1,0,1),m,s*(bw/2-14),S+bh/2-2,z0+4)}put(g,rbox(6,bh-10,5,1,0,1),m,0,S+bh/2-2,z0+4)}
+   else if(st.wood==="cloth"){put(g,rbox(bw,7,5,1),m,0,H-5,z0+4);put(g,rbox(bw*.6,3,5,1),m,0,H-1.5,z0+4);put(g,rbox(bw,7,5,1),m,0,S+3,z0+4);put(g,rbox(16,bh-9,4,.8,0,1),m,0,S+bh/2,z0+4);const c=bw*.3,h=bh-14;for(const s of[-1,1]){put(g,rbox(4,bh-9,4,.8,0,1),m,s*(c+11),S+bh/2,z0+4);for(let i=0;i<5;i++)put(g,rbox(c/5-.3,h,8,3,1),fabric(o.color),s*(9+c/5*(i+.5)),S+bh/2,z0+8)}}
+   else if(st.wood==="tuft"){const c=leather("#2d5f6c"),q=bh*.66;put(g,plate(crown(bw+8,bh+4,13),5,1),m,0,by-2,z0+1);put(g,rbox(bw-16,q,6,2.6,1),c,0,S+q/2+3,z0+8);for(let y=0;y<3;y++)for(let i=0;i<9-(y%2);i++)put(g,new THREE.SphereGeometry(1.1,8,6),c,(i-(8-(y%2))/2)*(bw-16)/9.4,S+q/2+3+(y-1)*q*.27,z0+11)}
+   else if(st.wood==="moon"){const s=new THREE.Shape(),k=new THREE.Path(),R=bw*.46,cy=bh+bw*.24;s.moveTo(-bw/2+2,0);s.lineTo(-bw/2-3,bh-1);s.quadraticCurveTo(0,bh-11,bw/2+3,bh-1);s.lineTo(bw/2-2,0);s.closePath();k.absarc(0,cy,R,Math.PI*1.3,Math.PI*1.7,false);k.absarc(0,cy+5,R,Math.PI*1.7,Math.PI*1.3,true);s.holes.push(k);put(g,plate(s,5,.8),m,0,S,z0+1)}
+   else if(st.wood==="slat"){put(g,rbox(bw,9,5,1),m,0,H-5,z0+B/2);put(g,rbox(bw,6,5,1),m,0,S+3,z0+B/2);const n=Math.round(bw/13);for(let i=0;i<n;i++)put(g,rbox(bw/n*.62,bh-10,3,.6,0,1),m,-bw/2+bw/n*(i+.5),S+bh/2,z0+B/2)}
    else{put(g,plate(crown(bw+6,bh+2,12),5,1),st.wood==="pads"?m:c2,0,by,z0+1);if(st.wood==="plank")put(g,plate(crown(bw-16,bh-10,9),2.5,.8),m,0,by+4,z0+5);else for(const[i,s]of[[0,-1],[1,1]])put(g,rbox(bw/2-8,bh*.62,9,4,1),(o.c==="S104"?leather:fabric)(st.pads[i]),s*bw/4,S+bh*.42,z0+10,-.06)}
    board(g,o.board,bw-4,d-20,S,5);return g}
   const L=st.leg==="pin"?13:4,A=st.arm,bt=20,iw=w-A*2;
   put(g,rbox(w,S-L-1,d-2,3.4),m,0,L+(S-L-1)/2,0);
-  if(A){for(const s of[-1,1])put(g,rbox(A,S+st.up-L,d,st.soft?9:4.5),m,s*(w/2-A/2),L+(S+st.up-L)/2,0);put(g,rbox(iw+4,S+st.up-L,10,4),m,0,L+(S+st.up-L)/2,z0+5)}
-  for(const s of[-1,1])put(g,rbox(Math.min(iw/2-1,92),H-S+3,bt,8.5,1),c2,s*Math.min(iw/4,iw/2-30),S+(H-S)/2,z0+(A?16:12),-.14);
+  if(A){for(const s of[-1,1])if(st.one&&s>0)put(g,rbox(A,S-L-4,d-4,2.4),c2,s*(w/2-A/2),L+(S-L-4)/2+6,0);else put(g,rbox(A,S+st.up-L,d,st.soft?9:4.5),m,s*(w/2-A/2),L+(S+st.up-L)/2,0);put(g,rbox(iw+4,S+st.up-L,10,4),m,0,L+(S+st.up-L)/2,z0+5)}
+  for(const s of iw>250?[-1.4,0,1.4]:[-1,1])put(g,rbox(Math.min(iw/(iw>250?3:2)-1,92),H-S+3,bt,8.5,1),c2,iw>250?s/1.4*iw/3:s*Math.min(iw/4,iw/2-30),S+(H-S)/2,z0+(A?16:12),-.14);
   if(st.leg==="pin")leg(g,"pin",w,d,L,m,z0);else for(const x of[-1,1])for(const z of[z0+8,f-8])put(g,rbox(12,L,6,.6),steel(),x*(w/2-14),L/2,z);
   board(g,o.board,iw-4,d-(A?32:28),S,A?13:11);return g}
 
