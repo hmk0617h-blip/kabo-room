@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>가보 3D 침대 배치</title>
+<meta name="description" content="우리 집 도면에 가보 침대를 실제 크기로 놓아보세요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#room" aria-label="가보 첫 화면"><img src="images/logo.png" alt="Kabo" width="96" height="32"></a>
+  <nav aria-label="주 메뉴"><a href="#room">방 꾸미기</a><a href="#beds">침대</a><a href="#sofas">쇼파</a><a href="#stores">매장</a></nav>
+  <a class="tel" href="tel:0800106622">상담 080-010-6622</a>
+</header>
+
+<main id="p-room">
+  <section class="stage" id="stage" data-v="2d" aria-label="내 방">
+    <div class="view v3"><canvas id="c3" tabindex="0" aria-label="3D 방. 가구를 끌어 옮기고, 빈 곳을 끌어 돌려 봅니다. 고른 가구는 화살표 키로 움직입니다."></canvas><div id="tags" aria-hidden="true"></div></div>
+    <div class="view v2"><canvas id="c2" tabindex="0" aria-label="평면도. 가구를 끌어 옮깁니다. 고른 가구는 화살표 키로 움직입니다."></canvas></div>
+    <div class="top">
+      <div class="seg" id="view" role="group" aria-label="보는 방법"></div>
+      <div class="tools"><button type="button" id="undo">되돌리기</button><button type="button" id="redo">다시 하기</button><button type="button" id="tape">줄자</button></div>
+    </div>
+    <form class="guide" id="guide" hidden></form>
+    <div class="cam" id="cam" role="group" aria-label="시점"><button type="button" data-k="all">전체</button><button type="button" data-k="top">위에서</button><button type="button" data-k="in">방 안에서</button><button type="button" data-k="+" aria-label="크게">+</button><button type="button" data-k="-" aria-label="작게">−</button></div>
+    <div class="bar" id="bar" role="group" aria-label="고른 가구" hidden><button type="button" data-k="turn">돌리기</button><button type="button" data-k="copy">하나 더</button><button type="button" data-k="del">빼기</button></div>
+    <div class="wait" id="wait">3D 방을 준비하고 있어요</div>
+    <div class="drop" id="drop" hidden>여기에 도면을 놓으세요</div>
+  </section>
+  <section class="panel" aria-label="고르기">
+    <div class="tabs" id="tabs" role="group" aria-label="무엇을 할까요"></div>
+    <div class="pane" id="pane"></div>
+    <div class="sum" id="sum"></div>
+  </section>
+</main>
+
+<main id="p-list" class="page" hidden>
+  <h1 id="listName"></h1>
+  <div class="filters" id="filters"></div>
+  <p class="count" id="count" role="status"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<main id="p-stores" class="page" hidden>
+  <h1>매장에서 직접 누워 보세요</h1>
+  <div class="filters"><div class="seg" id="region" role="group" aria-label="지역"></div></div>
+  <ul class="stores" id="storeList"></ul>
+</main>
+
+<dialog id="box" aria-labelledby="boxName"></dialog>
+<input type="file" id="file" accept="image/*,application/pdf,.pdf" hidden>
+<div class="toast" id="toast" role="status"></div>
+<footer><p>가보건강침대 <a href="https://kabobed.com/" target="_blank" rel="noopener">공식몰</a></p><p>가격은 2026년 12월 14일 공식몰 할인가이고 기본 보료 기준입니다. 3D 모형의 크기는 실제 규격이고, 모양은 단순하게 그렸습니다.</p></footer>
+<script src="products.js"></script><script src="content.js"></script><script src="models.js"></script><script src="room.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body>
+</html>
