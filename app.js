@@ -56,7 +56,7 @@ function drawPanel(top){
  $("tabs").innerHTML=seg(TABS,it?"":tab,"t");$("bar").hidden=!it||!!mode;
  p.innerHTML=it?itemPane(it):{room:roomPane,bed:()=>listPane("bed"),sofa:()=>listPane("sofa"),etc:etcPane}[tab]();
  p.scrollTop=top===true?0:y;if(keep&&$(keep)&&p.contains($(keep)))$(keep).focus({preventScroll:true});drawState();
- $("sum").innerHTML=`<p>${n?`가보 가구 ${n}개<b>${won(total())}</b>`:"아직 놓은 가보 가구가 없어요"}</p><button type="button" id="save">사진으로 저장</button>`;$("save").onclick=savePhoto}
+ $("sum").innerHTML=`<p>${n?`가보 가구 ${n}개<b>${from(total())}</b>`:"아직 놓은 가보 가구가 없어요"}</p><button type="button" id="save">사진으로 저장</button>`;$("save").onclick=savePhoto}
 const num=(id,label,v,extra="")=>`<label class="num" for="${id}">${label}<span><input id="${id}" type="number" inputmode="numeric" min="0" step="1" value="${v}" ${extra}>cm</span></label>`;
 const WALLS=[["#f1efea","아이보리"],["#ffffff","흰색"],["#d5d3ce","연회색"],["#b9c2b4","세이지"],["#c9b8a4","베이지"],["#8e959c","블루그레이"]];
 function roomPane(){
@@ -67,19 +67,19 @@ function roomPane(){
  <div class="acts"><button type="button" data-k="more">${doc.plan?"도면에 방 더 그리기":"방 하나 더"}</button>${doc.plan?`<button type="button" data-k="scale">길이 다시 맞추기</button>`:""}${doc.ex?"":`<button type="button" data-k="ex">예시 집 보기</button>`}</div>
  <h2>바닥</h2><div class="sw">${Object.entries(M3.floors).map(([k,[n,c]])=>`<button type="button" data-floor="${k}" aria-pressed="${doc.floor===k}"><i style="background:${c}"></i>${n}</button>`).join("")}</div><h2>벽</h2><div class="sw">${WALLS.map(([c,n])=>`<button type="button" data-wall="${c}" aria-pressed="${doc.wall===c}"><i style="background:${c}"></i>${n}</button>`).join("")}</div>`}
 const fit1=(x,z)=>okFins(x).find(i=>!z||okSizes(x,x.f[i]).includes(z));
-// 처음 놓을 때의 선택: 퀸(없으면 첫 사이즈), 추가금 없는 판재, 대표 사진 색
+// 처음 놓을 때의 선택: 퀸(없으면 첫 사이즈), 가장 저렴한 판재, 대표 사진 색
 const START=(x,z="")=>{const i=fit1(x,z)??okFins(x)[0],f=x.f[i],zs=okSizes(x,f),q=zs.includes(z)?z:zs.includes("Q")?"Q":zs[0];return{type:x.type,ref:x.id,f:i,z:q,b:baseBoard(f,q),c:Math.max(0,f.mc??0)}};
 function listPane(type){
  const n=type==="bed"?"침대":"쇼파",list=ALL.filter(x=>x.type===type&&fit1(x,F[type])!=null),w=swap&&item(swap);
  return`${w?`<p class="swap">${esc(spec(w).name)} 자리에 놓을 ${josa(n,"을","를")} 골라 주세요. <button type="button" data-k="unswap">그만두기</button></p>`:`<h2 class="first">${josa(n,"을","를")} 누르면 방에 놓여요</h2>`}
  ${type==="bed"?`<div class="seg" role="group" aria-label="사이즈">${seg([["","전체"],...Object.entries(SIZES)],F.bed,"z")}</div>`:""}
- <div class="cards">${list.map(x=>{const o=START(x,F[type]),f=x.f[o.f];return`<button type="button" data-add='${esc(JSON.stringify(o))}'><span style="${cutOf(type,f.cut)}"></span><b>${esc(x.c)}</b><small>${esc(type==="bed"?SIZES[o.z]:o.z)}</small><small>${won(price(f,o.z,o.b))}</small></button>`}).join("")}</div>
+ <div class="cards">${list.map(x=>{const o=START(x,F[type]),f=x.f[o.f];return`<button type="button" data-add='${esc(JSON.stringify(o))}'><span style="${cutOf(type,f.cut)}"></span><b>${esc(x.c)}</b><small>${esc(type==="bed"?SIZES[o.z]:o.z)}</small><small>${from(price(f,o.z,o.b))}</small></button>`}).join("")}</div>
  <p class="note">크기는 모두 공식몰 상품 페이지에 적힌 규격이에요. 사진은 <a href="#${type}s">${n} 보기</a>에서 크게 볼 수 있어요.</p>`}
 function etcPane(){
  return`<h2 class="first">문과 창문</h2><p>문과 창문을 달아 두면 침대가 문에 걸리는지 알 수 있어요.</p><div class="acts"><button type="button" data-k="door">문 달기</button><button type="button" data-k="win">창문 달기</button></div>
  <form id="ownForm"><h2>집에 있는 가구</h2><p>옷장이나 책상 크기를 재서 넣으면 침대와 같이 놓아볼 수 있어요.</p><label class="num wide" for="on">이름<span><input id="on" maxlength="10" required placeholder="옷장"></span></label><div class="two">${num("ow","폭","",'required max="600"')}${num("od","깊이","",'required max="600"')}${num("oh","높이","",'required max="260"')}</div><button class="go">방에 놓기</button></form>`}
 const stones=(t,b,id="")=>`<div class="stones">${BOARDS.map(v=>`<button type="button"${id?` id="${id}${v.id}"`:""} data-board="${v.id}" aria-pressed="${v.id===b}" aria-label="${esc(v.n)}" title="${esc(v.n)}" style="background-image:url(images/board-${v.id}.webp)"${fits(t,v.id)?"":" disabled"}></button>`).join("")}</div>`;
-const feel=b=>`${esc(b.n)}, ${b.feel==="쿠션"?"폭신함":"단단함"}`;
+const feel=b=>`${esc(b.n)}, ${b.note||(b.feel==="쿠션"?"폭신함":"단단함")}`;
 function itemPane(it){
  const s=spec(it),q=it.type==="door"||it.type==="win"?null:gaps(it),head=`<button type="button" class="back" data-k="back">목록으로</button>`,state=`<p class="state" id="state" role="status" hidden></p>`;
  const where=q?`<h2>벽까지 거리</h2><div class="two">${num("g-left","왼쪽",Math.round(q.left))}${num("g-top","위쪽",Math.round(q.top))}</div><p class="note">평면도에서 본 왼쪽과 위쪽이에요. 숫자를 바꾸면 그 자리로 옮겨져요.</p>`:"";
@@ -91,7 +91,7 @@ function itemPane(it){
  ${fins.length>1?`<h2>마감</h2><div class="seg">${seg(fins.map(i=>[String(i),x.f[i].n]),String(it.f),"fin")}</div>`:""}
  ${f.col?`<h2>색상<span>${esc(c[0])}</span></h2><div class="dots">${f.col.map((v,i)=>`<button type="button" data-col="${i}" aria-pressed="${i===it.c}" aria-label="${esc(v[0])}" title="${esc(v[0])}" style="background:${paint(v[0])}"></button>`).join("")}</div>`:""}
  <h2>판재<span>${feel(Bd(it.b))}</span></h2>${stones(table(f,it.z),it.b)}
- ${where}<p class="price"><b>${won(s.price)}</b>할인가</p><div class="acts"><button type="button" data-k="swap">다른 ${bed?"침대":"쇼파"}로 바꾸기</button><a href="${MALL+f.sku[it.z][0]}" target="_blank" rel="noopener">공식몰에서 보기</a></div>`}
+ ${where}<p class="price"><b>${from(s.price)}</b>가장 저렴한 보료 기준 시작가</p><div class="acts"><button type="button" data-k="swap">다른 ${bed?"침대":"쇼파"}로 바꾸기</button><a href="${MALL+f.sku[it.z][0]}" target="_blank" rel="noopener">공식몰에서 보기</a></div>`}
 
 const setItem=(it,o)=>{Object.assign(it,o);place(it,it.x,it.y,0);commit()};
 const startRoom=(w,h)=>{Object.assign(doc,{plan:null,rooms:[],items:[],ex:0});newRoom(w,h,"내 방");tab="bed";sel=null;commit();drawPanel(true);if(D3.ok&&view==="2d")setView("3d");D3.fit();fit2();say("방이 만들어졌어요. 놓을 침대를 골라 보세요.")};
@@ -151,10 +151,10 @@ addEventListener("keydown",e=>{
 // ── 사진 저장: 지금 화면 + 놓은 가구와 가격 ──
 function photo(){
  let src;if(view!=="2d"&&D3.ok)src=D3.shot();else{src=document.createElement("canvas");src.width=W2*2;src.height=H2*2;const g=src.getContext("2d");g.scale(2,2);paint2(g,W2,H2,true)}
- const L=doc.items.filter(i=>i.ref).map(i=>{const s=spec(i);return[`${s.name}   ${s.w} × ${s.d}cm   ${Bd(i.b).n}`,won(s.price)]}),c=document.createElement("canvas"),w=Math.max(1200,src.width),u=w/1200,h=src.height*w/src.width,g=c.getContext("2d");
+ const L=doc.items.filter(i=>i.ref).map(i=>{const s=spec(i);return[`${s.name}   ${s.w} × ${s.d}cm   ${Bd(i.b).n}`,from(s.price)]}),c=document.createElement("canvas"),w=Math.max(1200,src.width),u=w/1200,h=src.height*w/src.width,g=c.getContext("2d");
  c.width=w;c.height=h+(L.length?L.length*40+124:76)*u;g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,w,h);g.textBaseline="middle";g.fillStyle="#17171a";let y=h+46*u;
  const row=(a,b,f)=>{g.font=`${f*u}px ${FONT}`.replace(/^/,"700 ");g.textAlign="left";g.fillText(a,40*u,y);g.textAlign="right";g.fillText(b,w-40*u,y);y+=40*u};
- for(const[a,b]of L)row(a,b,21);y+=10*u;if(L.length)row("합계",won(total()),27);else{y-=20*u;row("가보건강침대","",22)}return c}
+ for(const[a,b]of L)row(a,b,21);y+=10*u;if(L.length)row("합계",from(total()),27);else{y-=20*u;row("가보건강침대","",22)}return c}
 const savePhoto=()=>photo().toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="내 방 배치.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);say("지금 화면을 사진으로 저장했어요.")},"image/png");
 
 // ── 침대·쇼파 보기 ──
@@ -163,7 +163,7 @@ function drawList(){
  const bed=L.type==="bed",all=ALL.filter(x=>x.type===L.type),kinds=[...new Set(all.flatMap(x=>x.f.map(f=>f.k)))];$("listName").textContent=bed?"침대":"쇼파";
  $("filters").innerHTML=`${bed?`<div class="seg" role="group" aria-label="사이즈">${seg([["","모든 사이즈"],...Object.entries(SIZES)],L.z,"z")}</div>`:""}<div class="seg" role="group" aria-label="소재">${seg([["","모든 소재"],...kinds.map(k=>[k,k])],L.k,"m")}</div>`;
  const R=all.map(x=>({x,i:x.f.findIndex(f=>(!L.z||f.sku[L.z])&&(!L.k||f.k===L.k))})).filter(o=>o.i>=0);$("count").textContent=`${R.length}종`;
- $("grid").innerHTML=R.map(({x,i})=>{const f=x.f[i],z=L.z||(f.sku.Q?"Q":Object.keys(f.sku).sort(bySize)[0]),put=x.f.findIndex(v=>(!L.k||v.k===L.k)&&(L.z?okSizes(x,v).includes(L.z):okSizes(x,v).length));return`<article><a href="#${x.id}"><span style="${cutOf(x.type,f.cut)}"></span><h2>${esc(x.c)}</h2><p>${esc(x.t)}</p><b>${esc(SIZES[z]||z)} ${won(price(f,z,baseBoard(f,z)))}</b></a>${put>=0?`<button type="button" data-put="${x.id}" data-fi="${put}">내 방에 놓기</button>`:""}</article>`}).join("")||`<p>조건에 맞는 제품이 없어요. 사이즈나 소재를 바꿔 보세요.</p>`}
+ $("grid").innerHTML=R.map(({x,i})=>{const f=x.f[i],z=L.z||(f.sku.Q?"Q":Object.keys(f.sku).sort(bySize)[0]),put=x.f.findIndex(v=>(!L.k||v.k===L.k)&&(L.z?okSizes(x,v).includes(L.z):okSizes(x,v).length));return`<article><a href="#${x.id}"><span style="${cutOf(x.type,f.cut)}"></span><h2>${esc(x.c)}</h2><p>${esc(x.t)}</p><b>${esc(SIZES[z]||z)} ${from(price(f,z,baseBoard(f,z)))}</b></a>${put>=0?`<button type="button" data-put="${x.id}" data-fi="${put}">내 방에 놓기</button>`:""}</article>`}).join("")||`<p>조건에 맞는 제품이 없어요. 사이즈나 소재를 바꿔 보세요.</p>`}
 $("filters").onclick=e=>{const k=e.target.closest("button");if(!k)return;const d=k.dataset;if(d.z!=null)L.z=d.z;if(d.m!=null)L.k=d.m;drawList()};
 const putIn=o=>{history.pushState(null,"","#room");route("room");if(mode==="scale"){load(before);before=null;line=null}if(mode)setMode("");if(view==="2d")setView("3d");tab=o.type;add(o);focusRoom();drawPanel(true);say(`${josa(spec(cur()).name,"을","를")} 방에 놓았어요. 끌어서 옮겨 보세요.`)};
 $("grid").onclick=e=>{const k=e.target.closest("[data-put]");if(!k)return;const x=byId(k.dataset.put),i=+k.dataset.fi,f=x.f[i],zs=okSizes(x,f),z=zs.includes(L.z)?L.z:zs.includes("Q")?"Q":zs[0];putIn({type:x.type,ref:x.id,f:i,z,b:baseBoard(f,z),c:Math.max(0,f.mc??0)})};
@@ -177,7 +177,7 @@ function drawOne(){
  <h2>${bed?"사이즈":"구성"}</h2><div class="seg">${seg(Object.keys(f.sku).sort(bySize).map(k=>[k,SIZES[k]||k]),z,"size")}</div>
  <h2>판재<span>${feel(Bd(one.b))}</span></h2>${stones(table(f,z),one.b,"bx-")}
  <dl>${f.m?`<div><dt>소재</dt><dd>${esc(f.m)}</dd></div>`:""}${m?`<div><dt>크기</dt><dd>폭 ${m.w} × 길이 ${m.d} × 높이 ${m.h}cm</dd></div>`:""}${f.x?`<div><dt>구성</dt><dd>${esc(f.x)}</dd></div>`:""}</dl>
- <p class="price"><b>${won(price(f,z,one.b))}</b>할인가, 기본 보료</p>${okSizes(x,f).includes(z)?`<button type="button" class="big" id="put">내 방에 놓아보기</button>`:""}<div class="acts"><a href="${MALL+f.sku[z][0]}" target="_blank" rel="noopener">공식몰에서 보기</a></div></div>`;
+ <p class="price"><b>${from(price(f,z,one.b))}</b>가장 저렴한 보료 기준 시작가</p>${okSizes(x,f).includes(z)?`<button type="button" class="big" id="put">내 방에 놓아보기</button>`:""}<div class="acts"><a href="${MALL+f.sku[z][0]}" target="_blank" rel="noopener">공식몰에서 보기</a></div></div>`;
  if(keep&&$(keep)&&$("box").contains($(keep)))$(keep).focus({preventScroll:true})}
 $("box").onclick=e=>{
  if(e.target===$("box"))return $("box").close();const k=e.target.closest("button");if(!k)return;const d=k.dataset,x=one.x;

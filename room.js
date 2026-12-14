@@ -2,7 +2,7 @@
 // 방·가구 상태와 평면도. 좌표는 모두 cm, r은 시계 방향 각도, r=0이면 헤드보드가 위쪽 벽.
 const $=id=>document.getElementById(id),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const won=n=>n.toLocaleString("ko-KR")+"원";
+const from=n=>`₩ ${n.toLocaleString("ko-KR")} ~`; // 시작 가격 표시
 const SIZES={S:"싱글",SS:"슈퍼싱글",Q:"퀸",K:"킹",K3:"라지킹"};
 const COLORS={딥블루:"#2b3b63",애쉬그레이:"#9a9a98",화이트크림:"#e6dfd3",올리브그린:"#3d5238",얼그레이오렌지:"#a8562f",엘리펀트차콜:"#5a6068",포레스트그린:"#1f5a50",스노우실버:"#dcd5c9",다크나잇블랙:"#26272b",크림화이트:"#e5ddd0",오트밀그레이:"#b9afa5",다크블랙:"#26272b",카멜오렌지:"#b0672f",아이보리:"#e0d6c8",그레이:"#8e8d8c",그린:"#35563f"};
 // 제품 소개 줄에는 공식몰에 있는 사이즈만 적음
@@ -10,10 +10,11 @@ const sizeText=x=>{const k=[...new Set(x.f.flatMap(f=>Object.keys(f.sku)))];retu
 const ALL=[...BEDS.map(x=>({...x,t:sizeText(x),type:"bed"})),...SOFAS.map(x=>({...x,t:sizeText(x),type:"sofa"}))],byId=id=>ALL.find(x=>x.id===id);
 const Bd=id=>BOARDS.find(b=>b.id===id);
 
-// 가격 = (정가 + 판재) × 할인율. 보료는 기본 사양
+// 시작 가격 = (정가 + 판재 + 가장 저렴한 보료) × 할인율. 단단한 판재는 SE, SE가 없거나 쿠션형이면 추가금 없는 보료
 const table=(f,z)=>f.opt||z,fits=(t,id)=>ADD[t][id]!=null;
-const price=(f,z,id)=>{const[,p,s]=f.sku[z],full=p+ADD[table(f,z)][id];return Math.round(full*s/p)};
-const baseBoard=(f,z)=>Object.entries(ADD[table(f,z)]).sort((a,b)=>a[1]-b[1])[0][0];
+const extra=(t,id)=>ADD[t][id]+(Bd(id).feel!=="쿠션"&&BORYO[t].SE<0?BORYO[t].SE:0);
+const price=(f,z,id)=>{const[,p,s]=f.sku[z];return Math.round((p+extra(table(f,z),id))*s/p)};
+const baseBoard=(f,z)=>{const t=table(f,z);return Object.keys(ADD[t]).sort((a,b)=>extra(t,a)-extra(t,b))[0]};
 // 상품 페이지에서 확인한 규격만 사용. 없으면 방에 놓을 수 없음
 const rawDim=(x,f,z)=>f.dims?.[z];
 const dimOf=(x,f,z)=>{const m=(rawDim(x,f,z)||"").match(/^(\d+)\(W\) × (\d+)\(D\) × (\d+)[^(]*\(H\)(?:\((\d+)\))?/);return m&&{w:m[1]/10,d:m[2]/10,h:m[3]/10,s:m[4]?m[4]/10:0}};
@@ -105,7 +106,7 @@ function drawItem(g,it,px){
  g.shadowColor="rgba(20,18,14,.35)";g.shadowBlur=9;g.shadowOffsetY=3;
  const wd=s.kind==="원목"||/목|나무/.test(s.fin||""),col=it.type==="own"?"#e9e5dd":wd?WOOD[s.c]||"#a9764e":s.color;g.fillStyle=col;round(g,L,T,w,d,it.type==="own"?2:5);g.fill();g.shadowColor="transparent";
  if(it.type==="own"){g.strokeStyle="#8f8a80";g.lineWidth=1;g.stroke();g.beginPath();g.moveTo(L,T);g.lineTo(-L,-T);g.moveTo(-L,T);g.lineTo(L,-T);g.strokeStyle="rgba(90,84,74,.25)";g.stroke();g.restore();return}
- const tp=(x,y,w,h,r)=>{const im=pic(`images/board-${it.b}.webp`);g.save();round(g,x,y,w,h,r);g.clip();if(im.complete&&im.naturalWidth){const k=Math.max(w/im.naturalWidth,h/im.naturalHeight);if(h>w){g.translate(x+w/2,y+h/2);g.rotate(Math.PI/2);const q=Math.max(h/im.naturalWidth,w/im.naturalHeight);g.drawImage(im,-im.naturalWidth*q/2,-im.naturalHeight*q/2,im.naturalWidth*q,im.naturalHeight*q)}else g.drawImage(im,x+w/2-im.naturalWidth*k/2,y+h/2-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k)}else{g.fillStyle="#bbb";g.fillRect(x,y,w,h)}g.restore();round(g,x,y,w,h,r);g.strokeStyle="rgba(0,0,0,.22)";g.lineWidth=.8;g.stroke()};
+ const tp=(x,y,w,h,r)=>{const air=/air$/.test(it.b),im=pic(`images/board-${it.b}.webp`);g.save();round(g,x,y,w,h,r);g.clip();if(air){g.fillStyle="#ece6db";g.fillRect(x,y,w,h)}else if(im.complete&&im.naturalWidth){const k=Math.max(w/im.naturalWidth,h/im.naturalHeight);if(h>w){g.translate(x+w/2,y+h/2);g.rotate(Math.PI/2);const q=Math.max(h/im.naturalWidth,w/im.naturalHeight);g.drawImage(im,-im.naturalWidth*q/2,-im.naturalHeight*q/2,im.naturalWidth*q,im.naturalHeight*q)}else g.drawImage(im,x+w/2-im.naturalWidth*k/2,y+h/2-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k)}else{g.fillStyle="#bbb";g.fillRect(x,y,w,h)}g.restore();round(g,x,y,w,h,r);g.strokeStyle="rgba(0,0,0,.22)";g.lineWidth=.8;g.stroke()};
  const soft=(x,y,w,h,r,c)=>{g.fillStyle=c;round(g,x,y,w,h,r);g.fill();g.strokeStyle="rgba(0,0,0,.18)";g.lineWidth=.8;g.stroke()};
  if(it.type==="bed"){const hb=STYLE[s.c]?.hb,t=hb?(hb==="roll"?30:13):0;tp(L+6,T+t+3,w-12,d-t-9,3);if(hb){g.fillStyle="rgba(0,0,0,.16)";g.fillRect(L,T+t-1.5,w,1.5);const n=w>135?2:1,pw=n>1?w*.4:w*.6;for(let i=0;i<n;i++)soft(n>1?(i?w*.035:-w*.035-pw):-pw/2,T+t+7,pw,36,9,"#f8f6f1")}}
  else{const q=SOFA[s.c]||{},a=q.bed||q.day?5:wd?9:q.arm||4,t=q.bed||q.day?5:wd?10:26;tp(L+a+1,T+t+1,w-a*2-2,d-t-6,3);if(q.day)soft(L+13,T+6,w-26,q.bolster?18:34,8,s.color);else if(!q.bed){if(!wd)for(const i of[0,1])soft(i?1:L+a+1,T+5,w/2-a-2,22,6,s.accent||s.color);else{g.fillStyle="rgba(0,0,0,.2)";g.fillRect(L,T+7,w,2)}}}

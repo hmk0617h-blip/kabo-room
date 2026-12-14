@@ -68,9 +68,9 @@ const M3=(()=>{
  const put=(g,geo,m,x=0,y=0,z=0,rx=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=o.receiveShadow=true;g.add(o);return o};
  const cyl=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,18);
 
- // 판재: 윗면에 실제 판재 사진
+ // 판재: 윗면에 실제 판재 사진. 아이르는 알갱이가 속에 있고 겉은 원단이라 화이트크림 원단으로 덮음
  const stone=id=>keep("s"+id,()=>{const t=new THREE.TextureLoader().load(`images/board-${id}.webp`,()=>M3.onload&&M3.onload());t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.center.set(.5,.5);t.wrapS=t.wrapT=THREE.MirroredRepeatWrapping;return new THREE.MeshStandardMaterial({map:t,roughness:.32,envMapIntensity:.7})});
- const board=(g,id,w,d,y,z)=>{const t=2.4,geo=new THREE.BoxGeometry(w,t,d),u=geo.attributes.uv,n=geo.attributes.normal;
+ const board=(g,id,w,d,y,z)=>{if(/air$/.test(id)){put(g,rbox(w,3.6,d,1.2),fabric("#ece6db"),0,y-.6,z);return}const t=2.4,geo=new THREE.BoxGeometry(w,t,d),u=geo.attributes.uv,n=geo.attributes.normal;
   for(let i=0;i<u.count;i++)if(n.getY(i)>.5){const a=u.getX(i),b=u.getY(i);u.setXY(i,(b-.5)*d/210*.98+.5,(a-.5)*w/210*1.7+.5)}
   put(g,geo,stone(id),0,y-t/2,z)};
 
