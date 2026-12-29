@@ -62,7 +62,7 @@ const REAL=(()=>{
  function draw(){
   due=0;if(!on)return;const r=cv.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;if(!W||!H)return;
   if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
-  g.setTransform(dp,0,0,dp,0,0);g.fillStyle="#d8d6d1";g.fillRect(0,0,W,H);fit();const a=ang(),cd=[Math.sin(a),Math.cos(a)],wall=doc.wall||"#f1efea",fl=FL[doc.floor]||FL.oak;
+  g.setTransform(dp,0,0,dp,0,0);g.imageSmoothingQuality="high";g.fillStyle="#d8d6d1";g.fillRect(0,0,W,H);fit();const a=ang(),cd=[Math.sin(a),Math.cos(a)],wall=doc.wall||"#f1efea",fl=FL[doc.floor]||FL.oak;
   const rooms=[...doc.rooms].sort((p,q)=>near(p.x+p.w/2,p.y+p.h/2)-near(q.x+q.w/2,q.y+q.h/2));
   for(const m of rooms){
    const c=[[m.x,m.y],[m.x+m.w,m.y],[m.x+m.w,m.y+m.h],[m.x,m.y+m.h]],nr=[[0,-1],[1,0],[0,1],[-1,0]];
