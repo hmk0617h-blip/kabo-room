@@ -2,10 +2,10 @@
 # 쓰는 법: python "언리얼 그림 묶기.py" 728      → images/real/728/ 에 c(가구), l(가죽 자리), s(돌 자리), h(그림자)
 import sys,os,numpy as np
 from PIL import Image,ImageFilter
-name=sys.argv[1];O='E:/Unreal/Projects/Kabo728/Out/';out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','images','real',name);os.makedirs(out,exist_ok=True)
+name=sys.argv[1];O='E:/Unreal/Projects/Kabo728/Out/'+('' if name=='728' else name+'/');out=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','images','real',name);os.makedirs(out,exist_ok=True)
 W,H=1120,880;GAIN=1/0.893      # 색 뺀 가죽·돌(밝기 0.78)을 1로 올려 두면 사이트에서 색을 그대로 곱하면 된다
 def load(m,i,mode='RGB'):return np.asarray(Image.open(f'{O}s_{m}/{i:03d}.png').convert(mode).resize((W,H),Image.LANCZOS),dtype=np.float32)
-def save(a,p,q):Image.fromarray(np.clip(a,0,255).astype(np.uint8),'RGBA').save(p,quality=q,method=6,exact=True)
+def save(a,p,q):Image.fromarray(np.clip(a,0,255).astype(np.uint8),'RGBA').save(p,quality=q,method=4,exact=True)
 tot=0
 for i in range(24):
     N=load('neutral',i);F=load('floor',i);M=load('mask',i,'L');L=load('leather',i,'L');St=load('stone',i,'L')
