@@ -2,6 +2,17 @@
 const MALL="https://kabobed.com/product/detail.html?product_no=";
 const cell=(file,i,c=3,r=2)=>`background:url(images/${file}.webp) ${i%c/(c-1)*100}% ${Math.floor(i/c)/(r-1)*100}%/${c*100}% ${r*100}%`;
 const CUTS={bed:["cut-bed",7,7],sofa:["cut-sofa",6,5]},cutOf=(type,i)=>cell(CUTS[type][0],i,CUTS[type][1],CUTS[type][2]);
+// 고화질 사진(hd.js, 2026-12-29). 고화질이 없는 칸은 images/low에 한 장씩 있음
+const low=(file,i)=>`background:url(images/low/${file}-${i}.webp) center/cover no-repeat`;
+const hdKey=(x,f)=>`${x.type==="bed"?"":"쇼파 "}${x.c}/${x.f.indexOf(f)}`,hdOf=(x,f)=>HD[hdKey(x,f)];
+const hdPic=k=>`background:url(images/hd/${k}.webp) ${HDP[k][0]}% ${HDP[k][1]}%/cover no-repeat`,small=p=>p.replace("images/hd/","images/hd/s/");
+const lowCells=(f,h)=>Array.from({length:f.pic[2]},(_,i)=>i).filter(i=>!h.c?.[i]&&(i||(f.col||[]).some(v=>v[1]===0&&!h.col?.[v[0]])));
+const shotOf=(x,f,col)=>col&&(hdOf(x,f)?.col?.[col[0]]??col[1]);
+const gallery=(x,f,shot)=>{const h=hdOf(x,f);
+ if(!h){const a=Array.from({length:f.pic[2]},(_,i)=>i),s=typeof shot==="number"?shot:0;if(s>0)a.unshift(...a.splice(s,1));return a.map(i=>low(f.pic[0],f.pic[1]+i))}
+ const c=h.c||{},all=[...(h.add||[]),...Object.values(c)],first=shot==null?h.lead:c[shot]||shot;
+ return[...new Set([first,...all,...(h.more||[]),...lowCells(f,h)])].map(k=>typeof k==="number"?low(f.pic[0],f.pic[1]+k):hdPic(k))};
+const cover=(x,f)=>{const g=hdOf(x,f)?f:x.f.find(v=>hdOf(x,v));return g?small(hdPic(hdOf(x,g).lead)):low(f.pic[0],f.pic[1]+(f.pic[2]>1?1:0))};
 const paint=n=>{const c=n.split("+").map(v=>COLORS[v.trim()]||"#ccc");return c[1]?`linear-gradient(90deg,${c[0]} 50%,${c[1]} 50%)`:c[0]};
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c%28?a:b)};
 const seg=(items,val,key)=>items.map(([v,t,off])=>`<button type="button" data-${key}="${esc(v)}" aria-pressed="${v===val}"${off?" disabled":""}>${esc(t)}</button>`).join("");
@@ -85,7 +96,7 @@ function itemPane(it){
  const where=q?`<h2>벽까지 거리</h2><div class="two">${num("g-left","왼쪽",Math.round(q.left))}${num("g-top","위쪽",Math.round(q.top))}</div><p class="note">평면도에서 본 왼쪽과 위쪽이에요. 숫자를 바꾸면 그 자리로 옮겨져요.</p>`:"";
  if(!it.ref){const own=it.type==="own";return`${head}<h1>${esc(s.name)}</h1>${state}<div class="two">${num("i-w","폭",it.w,'max="600"')}${own?num("i-d","깊이",it.d,'max="600"')+num("i-h","높이",it.h,'max="260"'):""}</div>${own?"":"<p>끌면 벽을 따라 움직여요.</p>"}${it.type==="door"?`<h2>여는 방향</h2><div class="seg">${seg([["","방 안쪽으로"],["1","방 바깥으로"]],it.o?"1":"","out")}</div>`:""}${where}`}
  const x=byId(it.ref),f=x.f[it.f],zs=okSizes(x,f),all=Object.keys(f.sku),fins=okFins(x),c=f.col?.[it.c],bed=it.type==="bed";
- return`${head}<div class="hero" style="${cell(f.pic[0],f.pic[1]+(c?.[1]??0))}" role="img" aria-label="${esc(x.c)} 사진"></div><h1>${esc(x.c)}</h1><p>${esc(x.t)}</p>${state}
+ return`${head}<div class="hero" style="${gallery(x,f,shotOf(x,f,c))[0]}" role="img" aria-label="${esc(x.c)} 사진"></div><h1>${esc(x.c)}</h1><p>${esc(x.t)}</p>${state}
  <h2>${bed?"사이즈":"크기"}<span>${s.w} × ${s.d}cm, 높이 ${s.h}cm</span></h2>${bed||zs.length>1?`<div class="seg">${seg(zs.map(z=>[z,SIZES[z]||z]),it.z,"size")}</div>`:""}${all.length>zs.length?`<p class="note">카우치는 꺾인 부분의 크기가 공식몰에 없어 방에 놓을 수 없어요.</p>`:""}
  ${f.x?.includes("별도")?`<p class="note">${esc(josa(f.x.replace(" 별도",""),"은","는"))} 따로 파는 제품이라 이 크기에 들어 있지 않아요.</p>`:""}
  ${fins.length>1?`<h2>마감</h2><div class="seg">${seg(fins.map(i=>[String(i),x.f[i].n]),String(it.f),"fin")}</div>`:""}
@@ -163,15 +174,15 @@ function drawList(){
  const bed=L.type==="bed",all=ALL.filter(x=>x.type===L.type),kinds=[...new Set(all.flatMap(x=>x.f.map(f=>f.k)))];$("listName").textContent=bed?"침대":"쇼파";
  $("filters").innerHTML=`${bed?`<div class="seg" role="group" aria-label="사이즈">${seg([["","모든 사이즈"],...Object.entries(SIZES)],L.z,"z")}</div>`:""}<div class="seg" role="group" aria-label="소재">${seg([["","모든 소재"],...kinds.map(k=>[k,k])],L.k,"m")}</div>`;
  const R=all.map(x=>({x,i:x.f.findIndex(f=>(!L.z||f.sku[L.z])&&(!L.k||f.k===L.k))})).filter(o=>o.i>=0);$("count").textContent=`${R.length}종`;
- $("grid").innerHTML=R.map(({x,i})=>{const f=x.f[i],z=L.z||(f.sku.Q?"Q":Object.keys(f.sku).sort(bySize)[0]),put=x.f.findIndex(v=>(!L.k||v.k===L.k)&&(L.z?okSizes(x,v).includes(L.z):okSizes(x,v).length));return`<article><a href="#${x.id}"><span style="${cutOf(x.type,f.cut)}"></span><h2>${esc(x.c)}</h2><p>${esc(x.t)}</p><b>${esc(SIZES[z]||z)} ${from(price(f,z,baseBoard(f,z)))}</b></a>${put>=0?`<button type="button" data-put="${x.id}" data-fi="${put}">내 방에 놓기</button>`:""}</article>`}).join("")||`<p>조건에 맞는 제품이 없어요. 사이즈나 소재를 바꿔 보세요.</p>`}
+ $("grid").innerHTML=R.map(({x,i})=>{const f=x.f[i],z=L.z||(f.sku.Q?"Q":Object.keys(f.sku).sort(bySize)[0]),put=x.f.findIndex(v=>(!L.k||v.k===L.k)&&(L.z?okSizes(x,v).includes(L.z):okSizes(x,v).length));return`<article><a href="#${x.id}"><span style="${cover(x,f)}"></span><h2>${esc(x.c)}</h2><p>${esc(x.t)}</p><b>${esc(SIZES[z]||z)} ${from(price(f,z,baseBoard(f,z)))}</b></a>${put>=0?`<button type="button" data-put="${x.id}" data-fi="${put}">내 방에 놓기</button>`:""}</article>`}).join("")||`<p>조건에 맞는 제품이 없어요. 사이즈나 소재를 바꿔 보세요.</p>`}
 $("filters").onclick=e=>{const k=e.target.closest("button");if(!k)return;const d=k.dataset;if(d.z!=null)L.z=d.z;if(d.m!=null)L.k=d.m;drawList()};
 const putIn=o=>{history.pushState(null,"","#room");route("room");if(mode==="scale"){load(before);before=null;line=null}if(mode)setMode("");if(view==="2d")setView("3d");tab=o.type;add(o);focusRoom();drawPanel(true);say(`${josa(spec(cur()).name,"을","를")} 방에 놓았어요. 끌어서 옮겨 보세요.`)};
 $("grid").onclick=e=>{const k=e.target.closest("[data-put]");if(!k)return;const x=byId(k.dataset.put),i=+k.dataset.fi,f=x.f[i],zs=okSizes(x,f),z=zs.includes(L.z)?L.z:zs.includes("Q")?"Q":zs[0];putIn({type:x.type,ref:x.id,f:i,z,b:baseBoard(f,z),c:Math.max(0,f.mc??0)})};
 let one=null; // 제품 창: x 제품, f 마감, z 사이즈, b 판재, c 색, p 사진
 function openOne(x){let i=x.f.findIndex(f=>(!L.z||f.sku[L.z])&&(!L.k||f.k===L.k));if(i<0)i=0;const f=x.f[i],z=f.sku[L.z]?L.z:f.sku.Q?"Q":Object.keys(f.sku).sort(bySize)[0];one={x,f:i,z,b:baseBoard(f,z),c:Math.max(0,f.mc??0),p:0};drawOne();if(!$("box").open)$("box").showModal();$("box").scrollTop=0}
 function drawOne(){
- const{x,z}=one,f=x.f[one.f],bed=x.type==="bed",m=dimOf(x,f,z),keep=document.activeElement?.id,n=f.pic[2];
- $("box").innerHTML=`<button type="button" class="close" id="close">닫기</button><div class="shots"><div class="main" style="${cell(f.pic[0],f.pic[1]+one.p)}" role="img" aria-label="${esc(x.c)} 사진 ${one.p+1}"></div>${n>1?`<div class="thumbs">${Array.from({length:n},(_,i)=>`<button type="button" id="ph${i}" data-p="${i}" aria-pressed="${i===one.p}" aria-label="사진 ${i+1}" style="${cell(f.pic[0],f.pic[1]+i)}"></button>`).join("")}</div>`:""}</div>
+ const{x,z}=one,f=x.f[one.f],bed=x.type==="bed",m=dimOf(x,f,z),keep=document.activeElement?.id,P=gallery(x,f),n=P.length,wide=P.some(p=>p.includes("images/hd/"));one.p=Math.min(one.p,n-1);
+ $("box").innerHTML=`<button type="button" class="close" id="close">닫기</button><div class="shots${wide?" wide":""}"><div class="main" style="${P[one.p]}" role="img" aria-label="${esc(x.c)} 사진 ${one.p+1}"></div>${n>1?`<div class="thumbs" style="grid-template-columns:repeat(${n<=6?6:n<=8?n:Math.ceil(n/2)},1fr)">${P.map((p,i)=>`<button type="button" id="ph${i}" data-p="${i}" aria-pressed="${i===one.p}" aria-label="사진 ${i+1}" style="${small(p)}"></button>`).join("")}</div>`:""}</div>
  <div class="info"><h1 id="boxName">${esc(x.c)}</h1><p>${esc(x.t)}</p>
  ${x.f.length>1?`<h2>마감</h2><div class="seg">${seg(x.f.map((v,i)=>[String(i),v.n]),String(one.f),"fin")}</div>`:""}
  <h2>${bed?"사이즈":"구성"}</h2><div class="seg">${seg(Object.keys(f.sku).sort(bySize).map(k=>[k,SIZES[k]||k]),z,"size")}</div>
