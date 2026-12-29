@@ -6,7 +6,7 @@
 <title>가보 3D 침대 배치</title>
 <meta name="description" content="우리 집 도면에 가보 침대를 실제 크기로 놓아보세요.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
-<link rel="stylesheet" href="style.css?v=1229a">
+<link rel="stylesheet" href="style.css?v=1229c">
 </head>
 <body>
 <header>
@@ -21,7 +21,7 @@
     <div class="view v2"><canvas id="c2" tabindex="0" aria-label="평면도. 가구를 끌어 옮깁니다. 고른 가구는 화살표 키로 움직입니다."></canvas></div>
     <div class="top">
       <div class="seg" id="view" role="group" aria-label="보는 방법"></div>
-      <div class="tools"><button type="button" id="undo">되돌리기</button><button type="button" id="redo">다시 하기</button><button type="button" id="tape">줄자</button></div>
+      <div class="tools"><button type="button" id="undo">되돌리기</button><button type="button" id="redo">다시 하기</button><button type="button" id="tape">줄자</button><button type="button" id="realBtn" class="realBtn">실제처럼 보기</button></div>
     </div>
     <form class="guide" id="guide" hidden></form>
     <div class="cam" id="cam" role="group" aria-label="시점"><button type="button" data-k="all">전체</button><button type="button" data-k="top">위에서</button><button type="button" data-k="in">방 안에서</button><button type="button" data-k="+" aria-label="크게">+</button><button type="button" data-k="-" aria-label="작게">−</button></div>
@@ -53,6 +53,6 @@
 <input type="file" id="file" accept="image/*,application/pdf,.pdf" hidden>
 <div class="toast" id="toast" role="status"></div>
 <footer><p>가보건강침대 <a href="https://kabobed.com/" target="_blank" rel="noopener">공식몰</a></p><p>가격은 2026년 12월 14일 공식몰 할인가이고, 가장 저렴한 보료를 골랐을 때의 시작 가격입니다. 3D 모형의 크기는 실제 규격이고, 모양은 단순하게 그렸습니다.</p></footer>
-<script src="products.js?v=1215a"></script><script src="hd.js?v=1229b"></script><script src="content.js?v=1215a"></script><script src="models.js?v=1215a"></script><script src="room.js?v=1215a"></script><script src="scene.js?v=1215a"></script><script src="app.js?v=1229a"></script>
+<script src="products.js?v=1215a"></script><script src="hd.js?v=1229b"></script><script src="content.js?v=1215a"></script><script src="models.js?v=1215a"></script><script src="room.js?v=1215a"></script><script src="scene.js?v=1215a"></script><script src="real.js?v=1229a"></script><script src="app.js?v=1229c"></script>
 </body>
 </html>

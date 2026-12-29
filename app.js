@@ -139,7 +139,7 @@ $("pane").onchange=e=>{
  if(/^i-[wdh]$/.test(t.id)){if(v>=5)setItem(it,{[t.id[2]]:Math.min(v,t.id==="i-h"?260:600)});else drawPanel()}};
 $("tabs").onclick=e=>{const k=e.target.closest("button");if(!k)return;tab=k.dataset.t;swap=0;sel=null;D3.mark();D3.ask();draw2();drawPanel(true)};
 $("view").onclick=e=>{const k=e.target.closest("button");if(!k)return;if(mode==="scale")return say("먼저 도면 길이를 맞춰 주세요.");if(mode)setMode("");setView(k.dataset.v)};
-$("undo").onclick=undo;$("redo").onclick=redo;$("tape").onclick=()=>mode==="scale"?say("먼저 도면 길이를 맞춰 주세요."):setMode(mode==="tape"?"":"tape");
+$("realBtn").onclick=()=>{if(!doc.items.some(i=>i.type==="bed"||i.type==="sofa"))return say("침대나 쇼파를 먼저 방에 놓아 주세요.");REAL.show()};$("undo").onclick=undo;$("redo").onclick=redo;$("tape").onclick=()=>mode==="scale"?say("먼저 도면 길이를 맞춰 주세요."):setMode(mode==="tape"?"":"tape");
 const act=k=>{
  const it=cur();if(!it)return;
  if(k==="turn"){const r=inRoom(it.x,it.y);if(it.type==="door"||it.type==="win"){if(r)place(it,...{0:[r.x+r.w,r.y+r.h/2],90:[r.x+r.w/2,r.y+r.h],180:[r.x,r.y+r.h/2],270:[r.x+r.w/2,r.y]}[it.r])}else{const side={0:"top",90:"right",180:"bottom",270:"left"},q=gaps(it),stuck=it.ref&&q&&q[side[it.r]]<3;turn(it,Math.round(it.r/90)*90+90);

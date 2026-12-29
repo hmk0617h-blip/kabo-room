@@ -74,3 +74,12 @@ footer{display:flex;flex-wrap:wrap;gap:8px 40px;padding:28px max(24px,4vw);backg
 }
 @media(max-width:520px){.tools #redo,.logo{display:none}header nav{justify-content:space-between}.bar button{padding:0 9px}.cam [data-k=top]{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.grid h2{font-size:20px;margin-top:8px}.grid p{font-size:14px;line-height:1.4}.grid b{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 실제처럼 보기 (언리얼 그림) */
+.tools .realBtn{background:var(--ink);color:#fff;margin-left:4px}.tools .realBtn:hover{background:#333}
+.real{position:absolute;inset:0;z-index:5;background:#d8d6d1}.real[hidden]{display:none}.real canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:ew-resize}
+.real p{position:absolute;left:0;right:0;top:18px;margin:0;text-align:center;font-size:14px;font-weight:600;color:#6c6a66;pointer-events:none}
+.realBar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;border-radius:16px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.realBar button{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;background:none;font-size:15px;font-weight:700;white-space:nowrap}.realBar button:hover{background:var(--soft)}
+.realBar button[data-k=l],.realBar button[data-k=r]{font-size:24px;line-height:1}.realBar span{font-size:14px;font-weight:600;color:#6c6a66}.realBar button[data-k=x]{background:var(--ink);color:#fff;margin-left:6px}
+@media(max-width:700px){.real p{top:10px;font-size:12.5px;padding:0 12px}.realBar span{display:none}}
