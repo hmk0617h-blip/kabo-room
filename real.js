@@ -14,6 +14,10 @@ const REAL=(()=>{
  let box,cv,g,A=3,W=0,H=0,S=1,OX=0,OY=0,CX=0,CY=0,on=false,due=0;
  const imgs=new Map(),made=new Map(),tmp=document.createElement("canvas"),t=tmp.getContext("2d");
  const img=u=>{let i=imgs.get(u);if(!i){i=new Image();i.onload=i.onerror=()=>on&&ask();i.src=u;imgs.set(u,i)}return i},ok=i=>i.complete&&i.naturalWidth>0,dead=i=>i.complete&&!i.naturalWidth;
+ // 잘게 되풀이할 그림은 미리 곱게 줄여 둔다 (큰 그림을 그대로 줄여 깔면 무늬가 뭉쳐 굵게 보인다)
+ const minis=new Map(),mini=(im,w)=>{let c=minis.get(im.src);if(c)return c;let sw=im.naturalWidth,sh=im.naturalHeight,src=im;
+  while(sw>w){const nw=Math.max(w,Math.ceil(sw/2)),nh=Math.round(sh*nw/sw),d=document.createElement("canvas");d.width=nw;d.height=nh;const x=d.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(src,0,0,nw,nh);src=d;sw=nw;sh=nh}
+  minis.set(im.src,src);return src};
  const ang=()=>A*2*Math.PI/24;
  const P=(x,y,z=0)=>{const a=ang(),dx=x-CX,dy=y-CY;return[OX+S*(dx*Math.cos(a)-dy*Math.sin(a)),OY+S*((dx*Math.sin(a)+dy*Math.cos(a))*SE-z*CE)]};
  const near=(x,y)=>{const a=ang();return(x-CX)*Math.sin(a)+(y-CY)*Math.cos(a)};
@@ -35,7 +39,7 @@ const REAL=(()=>{
   const th=b.naturalHeight,tw=Math.min(b.naturalWidth,th*(y1-y0)/(2*hx)),u0=(b.naturalWidth-tw)/2,p00=pt(-hx,y0),p10=pt(-hx,y1),p01=pt(hx,y0);
   const ta=(p10[0]-p00[0])/tw,tb=(p10[1]-p00[1])/tw,tc=(p01[0]-p00[0])/th,td=(p01[1]-p00[1])/th;
   t.globalCompositeOperation="source-over";t.clearRect(0,0,q.w,q.h);const rep=/ceramic$/.test(it.b)?11:/air$/.test(it.b)?8:1;                                          // 육각 조각과 알갱이 판재는 사진이 가까이 찍은 것이라 잘게 되풀이해 깐다
-  t.save();if(rep>1){t.setTransform(ta,tb,tc,td,p00[0],p00[1]);t.scale(1/rep,1/rep);t.fillStyle=t.createPattern(b,"repeat");t.fillRect(0,0,tw*rep,th*rep)}else{t.setTransform(ta,tb,tc,td,p00[0]-ta*u0,p00[1]-tb*u0);t.drawImage(b,0,0)}t.restore();t.globalCompositeOperation="destination-in";t.drawImage(st,0,0);
+  t.save();if(rep>1){const m=mini(b,160),f=b.naturalWidth/m.width/rep;t.setTransform(ta,tb,tc,td,p00[0],p00[1]);t.scale(f,f);t.fillStyle=t.createPattern(m,"repeat");t.fillRect(0,0,tw/f,th/f)}else{t.setTransform(ta,tb,tc,td,p00[0]-ta*u0,p00[1]-tb*u0);t.drawImage(b,0,0)}t.restore();t.globalCompositeOperation="destination-in";t.drawImage(st,0,0);
   d.drawImage(tmp,0,0);d.globalCompositeOperation="destination-in";d.drawImage(c,0,0);d.globalCompositeOperation="source-over";
   made.set(k,o);return o}
  // 준비 안 된 가구: 크기만 맞춘 단순한 상자
