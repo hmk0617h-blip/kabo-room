@@ -4,11 +4,16 @@
 const REAL=(()=>{
  // 준비된 제품: "종류/이름/사이즈". top = 돌판 [반폭, 머리 쪽 y, 발 쪽 y, 높이] (cm, 침대 가운데 기준)
  const SET={"bed/728/Q":{dir:"images/real/728",n:24,el:32,wcm:440,w:1120,h:880,tz:48,top:[74.55,-74.55,104.55,44.25]},
-  "bed/716/Q":{dir:"images/real/716",n:24,el:32,wcm:440,w:1120,h:880,tz:48,top:[70.3,-91.3,102.3,40.4]}};
+  "bed/716/Q":{dir:"images/real/716",n:24,el:32,wcm:440,w:1120,h:880,tz:48,top:[70.3,-91.3,102.3,40.4]},
+  "bed/757/Q":{dir:"images/real/757",n:24,el:32,wcm:440,w:1120,h:880,tz:48,top:[70.5,-91.0,101.0,44.4]},
+  "bed/767/Q":{dir:"images/real/767",n:24,el:32,wcm:440,w:1120,h:880,tz:48,top:[75.5,-93.5,103.5,44.4]},
+  "bed/720/Q":{dir:"images/real/720",n:24,el:32,wcm:440,w:1120,h:880,tz:48,top:[72.0,-89.0,101.0,41.4]},
+  "bed/715/Q":{dir:"images/real/715",n:24,el:32,wcm:440,w:1120,h:880,tz:48,top:[70.3,-91.3,102.3,40.4]},
+  "bed/708/Q":{dir:"images/real/708",n:24,el:32,wcm:440,w:1120,h:880,tz:48,top:[74.0,-89.0,107.0,44.4]}};
  const FL={oak:"#d2ab7f",walnut:"#8f6543",tile:"#d9d7d2",jang:"#dcc08c"},HI=230,EL=32*Math.PI/180,SE=Math.sin(EL),CE=Math.cos(EL);
  let box,cv,g,A=3,W=0,H=0,S=1,OX=0,OY=0,CX=0,CY=0,on=false,due=0;
  const imgs=new Map(),made=new Map(),tmp=document.createElement("canvas"),t=tmp.getContext("2d");
- const img=u=>{let i=imgs.get(u);if(!i){i=new Image();i.onload=i.onerror=()=>on&&ask();i.src=u;imgs.set(u,i)}return i},ok=i=>i.complete&&i.naturalWidth>0;
+ const img=u=>{let i=imgs.get(u);if(!i){i=new Image();i.onload=i.onerror=()=>on&&ask();i.src=u;imgs.set(u,i)}return i},ok=i=>i.complete&&i.naturalWidth>0,dead=i=>i.complete&&!i.naturalWidth;
  const ang=()=>A*2*Math.PI/24;
  const P=(x,y,z=0)=>{const a=ang(),dx=x-CX,dy=y-CY;return[OX+S*(dx*Math.cos(a)-dy*Math.sin(a)),OY+S*((dx*Math.sin(a)+dy*Math.cos(a))*SE-z*CE)]};
  const near=(x,y)=>{const a=ang();return(x-CX)*Math.sin(a)+(y-CY)*Math.cos(a)};
@@ -20,6 +25,7 @@ const REAL=(()=>{
  function sprite(it,q,i){
   const s=spec(it),k=`${s.key}|${i}`,hit=made.get(k);if(hit)return hit;
   const f=String(i).padStart(2,"0"),c=img(`${q.dir}/c${f}.webp`),l=img(`${q.dir}/l${f}.webp`),st=img(`${q.dir}/s${f}.webp`),b=img(`images/board-${it.b}.webp`);
+  if(dead(c)||dead(l)||dead(st)){q.bad=1;return null}                                             // 그림이 아직 안 올라온 제품은 상자로
   if(!ok(c)||!ok(l)||!ok(st)||!ok(b))return null;
   const o=document.createElement("canvas");o.width=tmp.width=q.w;o.height=tmp.height=q.h;const d=o.getContext("2d");d.drawImage(c,0,0);
   t.globalCompositeOperation="source-over";t.clearRect(0,0,q.w,q.h);t.fillStyle=s.color;t.fillRect(0,0,q.w,q.h);t.globalCompositeOperation="destination-in";t.drawImage(l,0,0);
@@ -28,7 +34,7 @@ const REAL=(()=>{
   const a=i*2*Math.PI/q.n,k2=q.w/q.wcm,[hx,y0,y1,z]=q.top,pt=(x,y)=>[q.w/2+k2*(x*Math.cos(a)-y*Math.sin(a)),q.h/2+k2*((x*Math.sin(a)+y*Math.cos(a))*SE-(z-q.tz)*CE)];
   const th=b.naturalHeight,tw=Math.min(b.naturalWidth,th*(y1-y0)/(2*hx)),u0=(b.naturalWidth-tw)/2,p00=pt(-hx,y0),p10=pt(-hx,y1),p01=pt(hx,y0);
   const ta=(p10[0]-p00[0])/tw,tb=(p10[1]-p00[1])/tw,tc=(p01[0]-p00[0])/th,td=(p01[1]-p00[1])/th;
-  t.globalCompositeOperation="source-over";t.clearRect(0,0,q.w,q.h);const rep=/ceramic$|air$/.test(it.b)?8:1;                                          // 육각 조각과 알갱이 판재는 사진이 가까이 찍은 것이라 잘게 되풀이해 깐다
+  t.globalCompositeOperation="source-over";t.clearRect(0,0,q.w,q.h);const rep=/ceramic$/.test(it.b)?11:/air$/.test(it.b)?8:1;                                          // 육각 조각과 알갱이 판재는 사진이 가까이 찍은 것이라 잘게 되풀이해 깐다
   t.save();if(rep>1){t.setTransform(ta,tb,tc,td,p00[0],p00[1]);t.scale(1/rep,1/rep);t.fillStyle=t.createPattern(b,"repeat");t.fillRect(0,0,tw*rep,th*rep)}else{t.setTransform(ta,tb,tc,td,p00[0]-ta*u0,p00[1]-tb*u0);t.drawImage(b,0,0)}t.restore();t.globalCompositeOperation="destination-in";t.drawImage(st,0,0);
   d.drawImage(tmp,0,0);d.globalCompositeOperation="destination-in";d.drawImage(c,0,0);d.globalCompositeOperation="source-over";
   made.set(k,o);return o}
@@ -63,14 +69,14 @@ const REAL=(()=>{
    const fp=c.map(p=>P(p[0],p[1]));poly(fp,fl);
    if(doc.floor!=="tile"&&doc.floor!=="jang"){g.save();g.beginPath();fp.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();g.strokeStyle="rgba(60,35,10,.09)";g.lineWidth=1;g.beginPath();
     for(let y=m.y+12;y<m.y+m.h;y+=12){const p=P(m.x,y),q=P(m.x+m.w,y);g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1])}g.stroke();g.restore()}}
-  const list=doc.items.filter(i=>i.type!=="door"&&i.type!=="win").map(it=>({it,q:SET[keyOf(it)]})).sort((p,q)=>near(p.it.x,p.it.y)-near(q.it.x,q.it.y));let wait=0,miss=0;
+  const list=doc.items.filter(i=>i.type!=="door"&&i.type!=="win").map(it=>{const q=SET[keyOf(it)];return{it,q:q&&!q.bad?q:null}}).sort((p,q)=>near(p.it.x,p.it.y)-near(q.it.x,q.it.y));let wait=0,miss=0;
   const place=(q,im)=>{const k=S*q.wcm/q.w;return[im,-q.w/2*k,-(q.h/2+q.w/q.wcm*q.tz*CE)*k,q.w*k,q.h*k]},idx=(it,q)=>((A+Math.round(it.r/15))%q.n+q.n)%q.n;
   for(const{it,q}of list){const[x,y]=P(it.x,it.y);                                                   // 바닥 그림자 먼저
    if(q){const h=img(`${q.dir}/h${String(idx(it,q)).padStart(2,"0")}.webp`);if(ok(h)){const[im,dx,dy,w,hh]=place(q,h);g.drawImage(im,x+dx,y+dy,w,hh)}}
    else{const s=spec(it),r=it.r*Math.PI/180,co=Math.cos(r),si=Math.sin(r);g.save();g.filter="blur(7px)";poly([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>P(it.x+u*s.w/2*co-v*s.d/2*si,it.y+u*s.w/2*si+v*s.d/2*co)),"rgba(40,30,20,.22)");g.restore()}}
   for(const{it,q}of list){const[x,y]=P(it.x,it.y);
    if(q){const o=sprite(it,q,idx(it,q));if(o){const[im,dx,dy,w,hh]=place(q,o);g.drawImage(im,x+dx,y+dy,w,hh)}else{wait++;plain(it)}}else{miss++;plain(it)}}
-  $("realNote").textContent=wait?"언리얼 그림을 불러오는 중이에요":miss?"상자로 보이는 가구는 아직 언리얼 그림이 없어요. 지금은 728과 716 침대 퀸이 준비됐어요.":"언리얼 엔진으로 그린 그림이에요"}
+  $("realNote").textContent=wait?"언리얼 그림을 불러오는 중이에요":miss?"상자로 보이는 가구는 아직 언리얼 그림이 없어요. 침대 퀸부터 하나씩 늘리고 있어요.":"언리얼 엔진으로 그린 그림이에요"}
  const ask=()=>{if(!due)due=requestAnimationFrame(draw)};
  function show(){
   if(!box){box=document.createElement("div");box.className="real";box.id="real";box.innerHTML=`<canvas id="realC" aria-label="실제처럼 본 방"></canvas><p id="realNote" role="status"></p><div class="realBar" role="group" aria-label="방 돌려 보기"><button type="button" data-k="l" aria-label="왼쪽으로 돌리기">‹</button><span>돌려 보기</span><button type="button" data-k="r" aria-label="오른쪽으로 돌리기">›</button><button type="button" data-k="x">배치로 돌아가기</button></div>`;
